@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d1220">
+<title>斗罗 · 魂师之路</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:radial-gradient(120% 80% at 50% 0%,#16203a 0%,#0b0f1a 55%,#070a12 100%);
+    color:#e8eefc;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    display:flex;justify-content:center;overflow-x:hidden;
+  }
+  #app{width:100%;max-width:480px;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .hidden{display:none!important}
+  h1{font-size:26px;margin:0;letter-spacing:.18em;font-weight:600}
+  .sub{font-size:12px;color:#7f8fb0;letter-spacing:.32em;margin-top:10px}
+  .gold{color:#e8c274}
+
+  /* 按钮 */
+  .btn{display:block;width:100%;padding:16px;border:none;border-radius:14px;font-size:16px;font-family:inherit;
+    background:linear-gradient(180deg,#243252,#1b2540);color:#dbe6ff;border:1px solid #33456e;margin-top:12px;
+    transition:transform .08s,filter .15s;letter-spacing:.06em}
+  .btn:active{transform:scale(.975);filter:brightness(1.2)}
+  .btn.primary{background:linear-gradient(180deg,#c9a24d,#a97f2c);color:#241a05;border-color:#e3c479;font-weight:700}
+  .btn.ghost{background:transparent;border-color:#2b3a5c;color:#8fa3c9;font-size:14px;padding:13px}
+  .btn:disabled{opacity:.35;filter:grayscale(.5)}
+  .btn.small{padding:9px 14px;width:auto;display:inline-block;font-size:13px;margin:0;border-radius:10px}
+
+  /* 开始页 */
+  #s-start{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:8vh}
+  .title-wrap{text-align:center;margin-bottom:38px}
+  .seal{width:64px;height:64px;margin:0 auto 20px;border-radius:50%;
+    border:1px solid #8a6f33;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 40%,#3a2c10,#12182a);
+    box-shadow:0 0 26px rgba(200,162,77,.28);font-size:26px;color:#e8c274}
+
+  /* 通用页 */
+  .screen{flex:1;display:flex;flex-direction:column}
+  .hd{display:flex;align-items:center;gap:12px;padding:14px 0 10px;border-bottom:1px solid #1d2740;margin-bottom:16px}
+  .hd .back{font-size:22px;color:#7f8fb0;width:32px;cursor:pointer;line-height:1}
+  .hd .t{font-size:16px;letter-spacing:.1em}
+  .grow{flex:1}
+
+  /* 输入 */
+  input[type=text]{width:100%;padding:15px;border-radius:12px;border:1px solid #33456e;background:#121a2c;
+    color:#e8eefc;font-size:16px;font-family:inherit;outline:none;margin-top:10px}
+  input[type=text]:focus{border-color:#c9a24d}
+
+  /* 觉醒动画 */
+  #awaken-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+  .orb{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#5d7bd6,#1b2450 70%);
+    box-shadow:0 0 40px rgba(93,123,214,.6);animation:pulse 1.1s infinite ease-in-out}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+  .roll-line{font-size:13px;color:#8fa3c9;letter-spacing:.12em;min-height:20px}
+
+  /* 结果卡 */
+  .card{border:1px solid #2b3a5c;border-radius:16px;padding:16px;background:linear-gradient(180deg,#151e33,#101728);margin-top:12px}
+  .card .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:14px;border-bottom:1px dashed #1e2942}
+  .card .row:last-child{border-bottom:none}
+  .card .k{color:#7f8fb0;font-size:13px}
+  .card .v{color:#e8eefc;font-weight:600}
+  .wname{font-size:22px;font-weight:700;letter-spacing:.06em}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;margin-left:8px;vertical-align:middle}
+  .b-废{background:#3a3f4a;color:#c4cbd8}
+  .b-普通{background:#1f4a33;color:#8fe0b0}
+  .b-高级{background:#1d3c63;color:#8ec5ff}
+  .b-神级{background:#5a4410;color:#ffdd8a}
+  .big-num{font-size:40px;font-weight:700;color:#e8c274;letter-spacing:.04em;line-height:1}
+  .note{font-size:12px;color:#7f8fb0;line-height:1.7;margin-top:10px}
+  .dual-tag{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:8px;background:#3a2410;
+    color:#ffce7a;font-size:12px;border:1px solid #6b4a14;letter-spacing:.08em}
+
+  /* 存档列表 */
+  .slot{border:1px solid #2b3a5c;border-radius:14px;padding:14px;margin-top:10px;background:#111a2c;position:relative}
+  .slot.empty{border-style:dashed;color:#5d6b88}
+  .slot .n{font-size:15px;font-weight:600}
+  .slot .m{font-size:12px;color:#7f8fb0;margin-top:6px;line-height:1.6}
+  .slot .acts{position:absolute;right:10px;top:10px;display:flex;gap:8px}
+  .slot .acts .btn.small{padding:7px 11px;font-size:12px}
+  .del{color:#c96b6b;background:#2a1618;border-color:#5a2a2e}
+
+  .footer{margin-top:auto;padding-top:22px;text-align:center;font-size:11px;color:#4c5a78;letter-spacing:.1em}
+  .savehint{width:100%;text-align:center;font-size:11px;color:#5a6a8c;margin-top:10px;letter-spacing:.04em}
+  .warn{background:#3a1a1d;border:1px solid #7d3a3f;color:#ffb9b9;border-radius:12px;padding:13px 15px;
+    font-size:12.5px;line-height:1.75;margin-bottom:14px}
+  .warn b{color:#ffd6d6}
+  textarea{width:100%;min-height:96px;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #33456e;
+    background:#0e1524;color:#9fb2d4;font-size:11px;font-family:ui-monospace,monospace;resize:vertical;outline:none;word-break:break-all}
+  .toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:#1d2740;border:1px solid #3a4d78;
+    color:#dbe6ff;padding:11px 20px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1}
+
+  /* 战斗 */
+  .bcard{border:1px solid #2b3a5c;border-radius:16px;padding:14px;background:linear-gradient(180deg,#151e33,#101728);
+    position:relative;overflow:hidden}
+  .bcard .nm{font-size:17px;font-weight:700;letter-spacing:.04em}
+  .blabels{display:flex;justify-content:space-between;font-size:11px;color:#7f8fb0;margin-top:10px}
+  .bar{height:9px;border-radius:6px;background:#1a2136;overflow:hidden;margin-top:6px}
+  .bar > i{display:block;height:100%;width:100%;transition:width .28s ease}
+  .bar.hp > i{background:linear-gradient(90deg,#a83232,#e05a5a)}
+  .bar.mp > i{background:linear-gradient(90deg,#2d6cb5,#4a9fe0)}
+  .turnhint{font-size:12.5px;color:#e8c274;margin-top:10px;min-height:19px;letter-spacing:.02em}
+  .blog{height:126px;overflow-y:auto;font-size:12.5px;line-height:1.72;color:#9fb2d4;background:#0c1322;
+    border:1px solid #1c2740;border-radius:12px;padding:10px 12px;margin-top:12px}
+  .blog .hl{color:#e8c274}
+  .cmds{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .cmd{padding:14px 8px;border-radius:12px;border:1px solid #33456e;background:linear-gradient(180deg,#1d2a45,#162036);
+    color:#dbe6ff;font-family:inherit;font-size:15px;transition:transform .08s}
+  .cmd:active{transform:scale(.97)}
+  .cmd:disabled{opacity:.32}
+  .cmd small{display:block;font-size:10.5px;color:#7f8fb0;margin-top:4px;letter-spacing:0;font-weight:400}
+  .floatnum{position:absolute;right:20px;top:12px;font-size:23px;font-weight:800;color:#ff8080;
+    animation:fn .85s ease-out forwards;pointer-events:none;text-shadow:0 2px 12px #000}
+  @keyframes fn{0%{opacity:0;transform:translateY(8px)}22%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+  .shake{animation:shk .3s}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .result{margin-top:12px;border:1px solid #6b4a14;background:#221a0c;border-radius:14px;padding:14px;color:#ffce7a;font-size:14px;line-height:1.8}
+
+  /* 序章 · 圣魂村 */
+  .vnode{border:1px solid #2b3a5c;border-radius:14px;padding:14px;margin-top:10px;background:#111a2c;
+    position:relative;transition:transform .08s}
+  .vnode:active{transform:scale(.985)}
+  .vnode .vn{font-size:15px;font-weight:600;letter-spacing:.04em}
+  .vnode .vm{font-size:12px;color:#7f8fb0;margin-top:6px;line-height:1.7}
+  .vnode.done{opacity:.55;border-style:dashed}
+  .vnode.locked{opacity:.4}
+  .vtag{position:absolute;right:12px;top:12px;font-size:10.5px;padding:3px 9px;border-radius:999px;
+    background:#1d3c63;color:#8ec5ff;letter-spacing:.04em}
+  .vtag.done{background:#1f4a33;color:#8fe0b0}
+  .vtag.locked{background:#3a3f4a;color:#9aa6bd}
+  .scene{font-size:14px;line-height:1.9;color:#c3d0e8;margin-top:6px}
+  .sepline{height:1px;background:#1d2740;margin:14px 0}
+  .chap{font-size:11px;color:#8a6f33;letter-spacing:.28em;margin-bottom:6px}
+  .endtag{text-align:center;font-size:13px;color:#e8c274;letter-spacing:.2em;margin-top:18px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 开始界面 -->
+  <section id="s-start" class="screen">
+    <div class="title-wrap">
+      <div class="seal">魂</div>
+      <h1>斗罗 · 魂师之路</h1>
+      <div class="sub">A SOUL MASTER'S PATH</div>
+    </div>
+    <div id="warn" class="warn hidden"></div>
+    <button class="btn primary" id="btn-continue">继续游戏</button>
+    <div class="savehint" id="save-info"></div>
+    <button class="btn" id="btn-load">读取存档</button>
+    <button class="btn" id="btn-new">新的开始</button>
+    <div class="footer">v0.1 · 觉醒测试版</div>
+  </section>
+
+  <!-- 新建 -->
+  <section id="s-new" class="screen hidden">
+    <div class="hd"><div class="back" data-back="s-start">‹</div><div class="t">新的开始</div></div>
+    <p class="note">在圣魂村，你与唐三同岁。六岁那年，武魂殿的执事会来为孩子们举行觉醒仪式——在那之前，你可以先给自己起个名字。</p>
+    <input type="text" id="inp-name" maxlength="8" placeholder="你的名字（最多8字）">
+    <div class="grow"></div>
+    <button class="btn primary" id="btn-awaken">进行武魂觉醒</button>
+  </section>
+
+  <!-- 觉醒中 -->
+  <section id="s-roll" class="screen hidden">
+    <div id="awaken-stage">
+      <div class="orb"></div>
+      <div class="roll-line" id="roll-line">觉醒仪式进行中……</div>
+    </div>
+  </section>
+
+  <!-- 觉醒结果 -->
+  <section id="s-result" class="screen hidden">
+    <div class="hd"><div class="t">觉醒结果</div></div>
+    <div id="result-body" style="overflow-y:auto"></div>
+    <div class="grow"></div>
+    <button class="btn primary" id="btn-enter">踏入斗罗大陆</button>
+  </section>
+
+  <!-- 主界面（占位） -->
+  <section id="s-main" class="screen hidden">
+    <div class="hd"><div class="back" data-back="s-start">‹</div><div class="t">魂师面板</div></div>
+    <div id="main-body"></div>
+    <div class="grow"></div>
+    <button class="btn primary" id="btn-story">继续剧情</button>
+    <button class="btn" id="btn-train">闭关修炼</button>
+    <button class="btn primary" id="btn-village">进入圣魂村</button>
+    <button class="btn" id="btn-hunt">外出狩猎 · 猎魂场</button>
+    <button class="btn" id="btn-strong">本章据点</button>
+    <button class="btn" id="btn-save-now">保存进度</button>
+    <button class="btn ghost" id="btn-save-panel">读取其他存档</button>
+  </section>
+
+  <!-- 存档面板 -->
+  <section id="s-saves" class="screen hidden">
+    <div class="hd"><div class="back" id="saves-back">‹</div><div class="t">读取存档</div></div>
+    <div id="saves-body"></div>
+    <div class="grow"></div>
+    <button class="btn ghost" id="btn-export">导出当前进度（.json）</button>
+    <button class="btn ghost" id="btn-import">导入存档文件</button>
+    <input type="file" id="file-import" accept=".json,application/json" class="hidden">
+    <button class="btn ghost" id="btn-code-out">生成存档码（复制发给别人）</button>
+    <button class="btn ghost" id="btn-code-in">用存档码导入</button>
+    <textarea id="code-area" class="hidden"></textarea>
+    <button class="btn primary hidden" id="btn-code-apply">确认导入</button>
+    <div class="footer">存档仅保存在本设备浏览器中，清理浏览器数据会丢失，建议定期导出</div>
+  </section>
+
+  <!-- 战斗 -->
+  <section id="s-battle" class="screen hidden">
+    <div class="hd"><div class="back" id="battle-back">‹</div><div class="t" id="battle-title">战斗</div></div>
+
+    <div class="bcard" id="enemy-card">
+      <div class="nm" id="e-name">魂兽</div>
+      <div class="blabels"><span id="e-year">十年</span><span id="e-hp-txt">0/0</span></div>
+      <div class="bar hp"><i id="e-hp-bar"></i></div>
+      <div class="turnhint" id="e-intent"></div>
+    </div>
+
+    <div class="blog" id="blog"></div>
+
+    <div class="bcard" style="margin-top:12px" id="player-card">
+      <div class="nm" id="p-name">魂师</div>
+      <div class="blabels"><span id="p-realm">魂士</span><span id="p-hp-txt">0/0</span></div>
+      <div class="bar hp"><i id="p-hp-bar"></i></div>
+      <div class="bar mp"><i id="p-mp-bar"></i></div>
+    </div>
+
+    <div class="cmds" id="cmds">
+      <button class="cmd" data-cmd="atk">普攻<small>1.0 倍 · 回 10 魂力</small></button>
+      <button class="cmd" data-cmd="skill" id="cmd-skill">本命技<small id="skill-desc">20 魂力</small></button>
+      <button class="cmd" data-cmd="guard">防御<small>减伤 50% · 可看破重击</small></button>
+      <button class="cmd" data-cmd="flee">逃跑<small>50% 成功率</small></button>
+      <button class="cmd" data-cmd="dart" disabled>暗器<small>尚未持有</small></button>
+      <button class="cmd" data-cmd="relic" disabled>魂导器<small>尚未持有</small></button>
+    </div>
+    <div id="battle-result"></div>
+  </section>
+
+  <!-- 圣魂村 -->
+  <section id="s-village" class="screen hidden">
+    <div class="hd"><div class="back" id="village-back">‹</div><div class="t">圣魂村</div></div>
+    <div class="note" style="margin-top:0">六岁，刚觉醒武魂。在离开村子去诺丁学院之前，还有些时间。</div>
+    <div id="village-body"></div>
+    <div class="grow"></div>
+    <div class="note" id="village-foot"></div>
+  </section>
+
+  <!-- 关卡 -->
+  <section id="s-node" class="screen hidden">
+    <div class="hd"><div class="back" id="node-back">‹</div><div class="t" id="node-title">—</div></div>
+    <div id="node-body"></div>
+    <div class="grow"></div>
+  </section>
+
+  <!-- 剧情 -->
+  <section id="s-story" class="screen hidden">
+    <div class="hd"><div class="back" id="story-back">‹</div><div class="t" id="story-title">剧情</div></div>
+    <div class="chap" id="story-chap"></div>
+    <div id="story-body"></div>
+    <div class="grow"></div>
+  </section>
+
+  <!-- 猎魂场 -->
+  <section id="s-hunt" class="screen hidden">
+    <div class="hd"><div class="back" id="hunt-back">‹</div><div class="t" id="hunt-title">猎魂场</div></div>
+    <div class="note" style="margin-top:0" id="hunt-note"></div>
+    <div id="hunt-body"></div>
+    <div class="grow"></div>
+  </section>
+
+  <!-- 据点 -->
+  <section id="s-strong" class="screen hidden">
+    <div class="hd"><div class="back" id="strong-back">‹</div><div class="t" id="strong-title">据点</div></div>
+    <div class="chap" id="strong-chap"></div>
+    <div id="strong-body"></div>
+    <div class="grow"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据 ============ */
+const TIERS = {
+  "废":  {p:0.05, coef:0.85, color:"废"},
+  "普通":{p:0.40, coef:1.00, color:"普通"},
+  "高级":{p:0.40, coef:1.15, color:"高级"},
+  "神级":{p:0.15, coef:1.30, color:"神级"}
+};
+// [武魂, 属性, 类型, 前缀, 本命技, 档次]
+const WUXUN = [
+  ["蓝银草","木","控制","蓝银","缠绕","高级"],
+  ["昊天锤","金","强攻","昊天","昊天一击","高级"],
+  ["柔骨兔","木","敏攻","柔骨","柔骨闪","高级"],
+  ["白虎","金","强攻","白虎","白虎爪","高级"],
+  ["幽冥灵猫","金","敏攻","幽冥","幽冥爪","高级"],
+  ["邪火凤凰","火","强攻","邪火","邪火","高级"],
+  ["七宝琉璃塔","金","辅助","七宝","七宝增幅","高级"],
+  ["香肠","木","食物","香肠","恢复香肠","普通"],
+  ["蓝银皇","木","控制","银皇","蓝银领域","神级"],
+  ["七杀剑","金","强攻","七杀","七杀","神级"],
+  ["蓝电霸王龙","金","强攻","蓝电","雷龙","神级"],
+  ["罗三炮","土","强攻","三炮","炮击","高级"],
+  ["骨龙","土","防御","骨龙","骨甲","高级"],
+  ["六翼天使","金","强攻","天使","圣光","神级"],
+  ["死亡蛛皇","暗","控制","死蛛","死蛛","神级"],
+  ["碧磷蛇皇","木","控制","碧磷","毒雾","高级"],
+  ["大力金刚熊","土","防御","金刚","熊力","高级"],
+  ["猫鹰","金","敏攻","猫鹰","鹰眼","高级"],
+  ["九宝琉璃塔","金","辅助","九宝","九宝","神级"],
+  ["赤炎龙","火","强攻","赤炎","龙炎","高级"],
+  ["青竹","木","控制","青竹","竹节锁","普通"],
+  ["雷鹰","金","敏攻","雷鹰","雷爪","高级"],
+  ["玄冰鹿","水","辅助","玄冰","冰甲","普通"],
+  ["磐石","土","防御","磐石","石壁","普通"],
+  ["铁线蛇","木","控制","铁线","缠绞","普通"],
+  ["白鹤","水","敏攻","白鹤","鹤唳","普通"],
+  ["铜锤","金","强攻","铜锤","震击","普通"],
+  ["鬼面蛛","暗","控制","鬼面","鬼丝","普通"],
+  ["灵犀","水","治疗","灵犀","灵光","普通"],
+  ["沙狐","土","敏攻","沙狐","沙遁","普通"],
+  ["赤炎狼","火","强攻","狼焰","狼焰","普通"],
+  ["冰蚕","水","控制","冰蚕","冰丝","普通"],
+  ["金翅雕","金","敏攻","金翅","翼斩","高级"],
+  ["药鼎","木","食物","药鼎","炼药","普通"],
+  ["星盘","金","辅助","星盘","星引","普通"],
+  ["锄头","土","废","锄头","无","废"],
+  ["镰刀","金","废","镰刀","无","废"],
+  ["蜡烛","火","废","蜡烛","无","废"]
+];
+// 先天魂力档位概率（档位, 概率）
+const INNATE_TIER = [[1,6],[2,7],[3,9],[4,10],[5,11],[6,9],[7,8],[8,20],[9,15],[10,5]];
+// 各档次武魂的先天魂力下限
+const TIER_FLOOR = {"废":1, "普通":3, "高级":6, "神级":10};
+
+const KEY_AUTO = "douluo_auto_v1";
+const KEY_MANUAL = "douluo_manual_v1";
+const KEY_SLOT = "douluo_slot_";
+const SLOT_N = 6;
+const SAVE_VER = 1;
+
+/* ============ 工具 ============ */
+const $ = s => document.querySelector(s);
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function weighted(list){ // [[value,weight],...]
+  let total = list.reduce((a,b)=>a+b[1],0), r = Math.random()*total;
+  for(const [v,w] of list){ if((r-=w) < 0) return v; }
+  return list[list.length-1][0];
+}
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 1600);
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+  const el = document.getElementById(id); if(el) el.classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+function fmtTime(ts){
+  const d = new Date(ts), p = n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ============ 觉醒逻辑 ============ */
+function rollTier(excludeGod){
+  const list = Object.entries(TIERS)
+    .filter(([k])=> !(excludeGod && k==="神级"))
+    .map(([k,v])=>[k, v.p*100]);
+  return weighted(list);
+}
+function pickWuhun(tier){
+  const pool = WUXUN.filter(w=>w[5]===tier);
+  return pick(pool);
+}
+function rollInnateBase(tier){
+  const floor = TIER_FLOOR[tier] || 1;
+  let t;
+  do { t = weighted(INNATE_TIER.map(([v,w])=>[v,w])); } while (t < floor);
+  if(t === 10) return 10.0;
+  return +(t + Math.floor(Math.random()*10)/10).toFixed(1);
+}
+function speedPerYear(innate, dual){
+  return 3.5 * Math.sqrt(Math.max(innate,0.1)/10) * (dual?0.9:1);
+}
+// 魂力境界：0-10 魂士，10-20 魂师，20-30 大魂师，30-40 魂尊
+function realm(level){
+  if(level <= 10) return "魂士";
+  if(level <= 20) return "魂师";
+  if(level <= 30) return "大魂师";
+  if(level <= 40) return "魂尊";
+  if(level <= 50) return "魂宗";
+  return "魂王";
+}
+// 从当前魂力等级练到 40 级所需年数
+function yearsTo40(innate, dual){
+  const v = speedPerYear(innate, dual);
+  return Math.max(0.1, (40 - innate) / v);
+}
+// 计入功法的实际修炼速度
+function charSpeed(c){
+  let v = speedPerYear(c.innate, c.dual);
+  if(c.xuantian) v *= 1.15;
+  return v;
+}
+function charYears(c){
+  return Math.max(0.1, (40 - c.level) / charSpeed(c));
+}
+
+function awaken(name){
+  const tier1 = rollTier(false);
+  const w1 = pickWuhun(tier1);
+
+  // 先天：神级武魂直接满魂力
+  let innate, innateBase = null;
+  if(tier1 === "神级"){ innate = 10.0; }
+  else { innateBase = rollInnateBase(tier1); innate = innateBase; }
+
+  // 双生：30%，神级不参与
+  let dual = false, w2 = null;
+  if(tier1 !== "神级" && Math.random() < 0.30){
+    dual = true;
+    const tier2 = rollTier(true);
+    w2 = pickWuhun(tier2);
+    innate = Math.min(10, +(innate + 1.0).toFixed(1));
+  }
+
+  return {
+    id: Date.now(),
+    name: name || "无名魂师",
+    wuhun: dual ? [w1, w2] : [w1],
+    dual,
+    tier: tier1,
+    innates: dual ? [innateBase, null] : [innateBase],
+    innate,
+    innateBase,          // 先天基础值（觉醒测出的原值）
+    level: innate,       // 觉醒时的魂力等级 = 先天魂力
+    exp: 0,
+    rings: [],           // 已吸收魂环
+    maxRings: dual ? 8 : 4,
+    flags: {},           // 一次性事件
+    createdAt: Date.now()
+  };
+}
+
+/* ============ 状态与存档 ============ */
+let state = null;          // 当前角色
+let saveCtx = "load";      // load | save
+let savesFrom = "s-start"; // 从哪个界面进入存档页
+
+function saveData(extra){
+  return Object.assign({
+    v: SAVE_VER,
+    savedAt: Date.now(),
+    char: state
+  }, extra || {});
+}
+let STORAGE_OK = true;
+const MEM = {};
+try {
+  localStorage.setItem("__dl_probe", "1");
+  localStorage.removeItem("__dl_probe");
+} catch(e){
+  STORAGE_OK = false;
+}
+
+function writeKey(k, data){
+  const raw = JSON.stringify(data);
+  MEM[k] = raw;                       // 内存镜像：即使浏览器禁了存储，本次会话内依然可读
+  if(!STORAGE_OK) return true;
+  try { localStorage.setItem(k, raw); return true; }
+  catch(e){ STORAGE_OK = false; return false; }
+}
+function readKey(k){
+  if(MEM[k]) return JSON.parse(MEM[k]);   // 本次会话的最新写入优先
+  try {
+    if(STORAGE_OK){
+      const raw = localStorage.getItem(k);
+      if(raw) return JSON.parse(raw);
+    }
+  } catch(e){ STORAGE_OK = false; }
+  return null;
+}
+function autoSave(){
+  if(!state) return;
+  writeKey(KEY_AUTO, saveData());
+}
+function listSlots(){
+  const arr = [{key:"auto", label:"自动存档", data:readKey(KEY_AUTO)}];
+  for(let i=1;i<=SLOT_N;i++){
+    arr.push({key:String(i), label:`存档 ${i}`, data:readKey(KEY_SLOT+i)});
+  }
+  return arr;
+}
+
+function toCode(d){
+  return btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+}
+function fromCode(s){
+  return JSON.parse(decodeURIComponent(escape(atob(String(s).replace(/\s+/g,"")))));
+}
+
+function updateStartInfo(){
+  const auto = readKey(KEY_AUTO);
+  const btn = $("#btn-continue");
+  btn.disabled = !auto;
+  btn.textContent = auto ? `继续游戏 · ${auto.char.name}` : "继续游戏";
+
+  const info = $("#save-info");
+  if(!STORAGE_OK){
+    info.textContent = "进度只在本次打开期间有效 —— 请用「存档码」保存";
+  } else if(auto){
+    info.textContent = `上次自动存档：${auto.char.name} · 魂力 ${auto.char.level.toFixed(1)} 级 · ${fmtTime(auto.savedAt)}`;
+  } else {
+    info.textContent = "尚无存档";
+  }
+
+  const warn = $("#warn");
+  if(!STORAGE_OK){
+    warn.innerHTML = "<b>⚠ 无法把进度写进浏览器</b><br>当前环境禁止了本地存储（常见于微信内打开、无痕模式、文件预览器）。<br>请把这个文件用 <b>系统浏览器</b> 打开（Safari / Chrome），或改用「存档码」保存进度。";
+    warn.classList.remove("hidden");
+  } else {
+    warn.classList.add("hidden");
+  }
+}
+
+/* ============ 渲染 ============ */
+function renderResult(c){
+  const w = c.wuhun[0];
+  const spd = speedPerYear(c.innate, c.dual);
+  const yrs = yearsTo40(c.innate, c.dual);
+
+  let html = `
+    <div class="card">
+      <div class="wname">${w[0]}<span class="badge b-${w[5]}">${w[5]}</span></div>
+      <div class="row"><span class="k">属性 / 类型</span><span class="v">${w[1]}系 · ${w[2]}系</span></div>
+      <div class="row"><span class="k">本命技</span><span class="v">${w[4]}</span></div>
+      <div class="row"><span class="k">属性成长系数</span><span class="v">×${TIERS[w[5]].coef.toFixed(2)}</span></div>
+    </div>`;
+
+  if(c.dual && c.wuhun[1]){
+    const w2 = c.wuhun[1];
+    html += `
+      <div class="card">
+        <div class="wname">${w2[0]}<span class="badge b-${w2[5]}">${w2[5]}</span></div>
+        <div class="row"><span class="k">第二武魂 · 属性</span><span class="v">${w2[1]}系 · ${w2[2]}系</span></div>
+        <div class="row"><span class="k">本命技</span><span class="v">${w2[4]}</span></div>
+      </div>
+      <div class="dual-tag">双生武魂 · 魂技 8 个（魂环需分别猎杀）</div>`;
+  }
+
+  html += `
+    <div class="card">
+      <div class="row" style="border:none;padding-bottom:2px"><span class="k">先天魂力</span></div>
+      <div class="big-num">${c.innate.toFixed(1)}<span style="font-size:15px;color:#7f8fb0;font-weight:400"> 级</span></div>
+      <div class="note">
+        ${c.tier==="神级" ? "神级武魂，觉醒即满魂力。" : `觉醒测出 <b style="color:#c9d6f0">${c.innateBase.toFixed(1)}</b> 级${c.dual?"，双生武魂再 +1.0":""}。`}
+      </div>
+      <div class="row" style="margin-top:10px"><span class="k">初始魂力等级</span><span class="v">${c.level.toFixed(1)} 级 · ${realm(c.level)}</span></div>
+      <div class="row"><span class="k">修炼速度</span><span class="v">约 ${spd.toFixed(2)} 级 / 年</span></div>
+      <div class="row"><span class="k">到 40 级约需</span><span class="v">${yrs.toFixed(1)} 年${c.dual?"（双生 ×0.9）":""}</span></div>
+      <div class="row"><span class="k">魂环位</span><span class="v">${c.maxRings} 个</span></div>
+    </div>
+    <div class="note">
+      先天魂力就是觉醒时的魂力等级。${c.level >= 10 ? "<br><b style='color:#e8c274'>你已停在 10 级瓶颈——必须先猎到一只百年以上魂兽、吸收第一魂环，才能踏入魂师之境。</b>" : ""}
+      <br>之后还能靠玄天功与灵草继续提升，那要等序章里你自己去遇见。
+    </div>`;
+
+  $("#result-body").innerHTML = html;
+}
+
+function charSummary(c){
+  const w = c.wuhun.map(x=>x[0]).join(" · ");
+  return `${w}｜先天 ${c.innate.toFixed(1)}｜魂力 ${c.level.toFixed(1)} 级`;
+}
+
+function renderMain(){
+  const c = state;
+  const w = c.wuhun[0];
+  let html = `
+    <div class="card">
+      <div class="wname" style="font-size:19px">${c.name}</div>
+      <div class="note" style="margin-top:6px">${w[0]}${c.dual?" ＋ "+c.wuhun[1][0]:""}　<span class="badge b-${c.tier}">${c.tier}</span></div>
+      <div class="row" style="margin-top:8px"><span class="k">先天魂力</span><span class="v gold">${c.innate.toFixed(1)} 级</span></div>
+      <div class="row"><span class="k">魂力等级</span><span class="v">${c.level.toFixed(1)} 级 · ${realm(c.level)}</span></div>
+      <div class="row"><span class="k">魂环</span><span class="v">${c.rings.length} / ${c.maxRings}</span></div>
+      <div class="row"><span class="k">修炼速度</span><span class="v">${charSpeed(c).toFixed(2)} 级 / 年</span></div>
+      <div class="row"><span class="k">功法</span><span class="v">${c.xuantian ? "玄天功 · 一重" : "无"}</span></div>
+      <div class="row"><span class="k">村人好感</span><span class="v">${c.rep || 0}</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="k">当前位置</span><span class="v">圣魂村</span></div>
+      <div class="row"><span class="k">时间</span><span class="v">六岁 · 觉醒日</span></div>
+      <div class="row"><span class="k">猎杀记录</span><span class="v">${c.kills||0} 只</span></div>
+      <div class="row"><span class="k">材料</span><span class="v">${Object.keys(c.materials||{}).length ? Object.entries(c.materials).map(([k,v])=>k+"×"+v).join("　") : "无"}</span></div>
+      <div class="row"><span class="k">一次性事件</span><span class="v">${Object.keys(c.flags||{}).length} 个已触发</span></div>
+    </div>
+    ${(c.rings||[]).length ? `<div class="card">
+      ${c.rings.map((r,i)=>`<div class="row"><span class="k">第 ${i+1} 魂环 · ${r.year||""}${r.name||""}</span><span class="v">${r.skill ? r.skill.name : "?"}</span></div>`).join("")}
+    </div>` : ""}
+    <div class="note">魂力每级 0.1 递增；到 10 级会卡瓶颈，必须击败百年魂兽吸收魂环才能继续。</div>`;
+  $("#main-body").innerHTML = html;
+}
+
+function renderSaves(mode){
+  if(mode) saveCtx = mode;
+  const isSave = (saveCtx === "save") && !!state;
+  $("#s-saves .t").textContent = isSave ? "保存进度" : "读取存档";
+  const slots = listSlots();
+  let html = "";
+  slots.forEach((s)=>{
+    if(!s.data){
+      html += `<div class="slot empty">
+        <div class="n">${s.label}</div><div class="m">空</div>
+        ${isSave && s.key!=="auto" ? `<div class="acts"><button class="btn small" data-store="${s.key}">存入</button></div>` : ""}
+      </div>`;
+    } else {
+      const c = s.data.char;
+      html += `
+      <div class="slot">
+        <div class="n">${s.label}</div>
+        <div class="m">${c.name}｜${fmtTime(s.data.savedAt)}<br>${charSummary(c)}</div>
+        <div class="acts">
+          ${isSave && s.key!=="auto" ? `<button class="btn small" data-store="${s.key}">覆盖</button>` : ""}
+          <button class="btn small" data-load="${s.key}">读取</button>
+          <button class="btn small del" data-del="${s.key}">删</button>
+        </div>
+      </div>`;
+    }
+  });
+  $("#saves-body").innerHTML = html;
+}
+
+/* ============ 事件 ============ */
+function loadChar(c){
+  state = c;
+  if(!state.flags) state.flags = {};
+  renderMain();
+  show("s-main");
+}
+
+/* 开始页 */
+$("#btn-new").onclick = ()=>{
+  if(readKey(KEY_AUTO)){
+    if(!confirm("已有一个自动存档，新的开始会在下次自动存档时覆盖它。继续？")) return;
+  }
+  $("#inp-name").value = "";
+  show("s-new");
+  setTimeout(()=>$("#inp-name").focus(), 120);
+};
+$("#btn-continue").onclick = ()=>{
+  const d = readKey(KEY_AUTO);
+  if(!d){ toast("没有可继续的存档"); return; }
+  loadChar(d.char);
+  toast("已读取自动存档");
+};
+$("#btn-load").onclick = ()=>{ savesFrom = "s-start"; renderSaves("load"); show("s-saves"); };
+
+/* 返回 */
+document.querySelectorAll("[data-back]").forEach(el=>{
+  el.onclick = ()=>{
+    show(el.dataset.back);
+    if(el.dataset.back === "s-start") updateStartInfo();
+  };
+});
+$("#saves-back").onclick = ()=>{
+  show(savesFrom || "s-start");
+  if((savesFrom||"s-start") === "s-start") updateStartInfo();
+};
+
+/* 觉醒 */
+let pending = null;
+$("#btn-awaken").onclick = ()=>{
+  const name = $("#inp-name").value.trim();
+  show("s-roll");
+  $("#roll-line").textContent = "觉醒仪式进行中……";
+
+  const steps = [
+    "执事取出魂导水晶……",
+    "水晶泛起微光……",
+    "武魂正在成形……"
+  ];
+  let si = 0;
+  const tick = setInterval(()=>{ if(si<steps.length) $("#roll-line").textContent = steps[si++]; }, 620);
+
+  setTimeout(()=>{
+    clearInterval(tick);
+    pending = awaken(name);
+    renderResult(pending);
+    show("s-result");
+  }, 1900);
+};
+
+$("#btn-enter").onclick = ()=>{
+  if(!pending) return;
+  state = pending;
+  pending = null;
+  autoSave();
+  renderMain();
+  show("s-main");
+  toast(STORAGE_OK ? "进度已自动保存" : "已进入（本环境无法持久保存，请用存档码）");
+};
+
+/* 存档 */
+$("#btn-village").onclick = ()=>{
+  if(!state){ toast("先创建角色"); return; }
+  renderVillage();
+  show("s-village");
+};
+$("#btn-hunt").onclick = ()=>{
+  if(!state){ toast("先创建角色"); return; }
+  renderHunt();
+  show("s-hunt");
+};
+$("#btn-save-now").onclick = ()=>{
+  if(!state){ toast("当前没有进行中的角色"); return; }
+  savesFrom = "s-main";
+  renderSaves("save");
+  show("s-saves");
+};
+$("#btn-save-panel").onclick = ()=>{
+  savesFrom = "s-main";
+  renderSaves("load");
+  show("s-saves");
+};
+
+$("#saves-body").addEventListener("click", (e)=>{
+  const loadBtn  = e.target.closest("[data-load]");
+  const delBtn   = e.target.closest("[data-del]");
+  const storeBtn = e.target.closest("[data-store]");
+
+  const keyOf = k => k === "auto" ? KEY_AUTO : KEY_SLOT + k;
+
+  if(storeBtn){
+    if(!state){ toast("当前没有进行中的角色"); return; }
+    const k = storeBtn.dataset.store;
+    if(readKey(keyOf(k)) && !confirm(`覆盖「存档 ${k}」？`)) return;
+    writeKey(keyOf(k), saveData());
+    toast(STORAGE_OK ? `已保存到存档 ${k}` : `已保存到存档 ${k}（仅本次会话）`);
+    renderSaves();
+    return;
+  }
+
+  if(loadBtn){
+    const d = readKey(keyOf(loadBtn.dataset.load));
+    if(!d) return;
+    if(state && !confirm("当前进度将被覆盖，继续读取？")) return;
+    loadChar(d.char);
+    toast("已读取存档");
+    return;
+  }
+
+  if(delBtn){
+    const k = delBtn.dataset.del;
+    if(!confirm(`确定删除「${k==="auto"?"自动存档":"存档 "+k}」？`)) return;
+    const key = keyOf(k);
+    try { localStorage.removeItem(key); } catch(err){}
+    delete MEM[key];
+    renderSaves();
+    toast("已删除");
+  }
+});
+
+/* 导出 / 导入 */
+$("#btn-export").onclick = ()=>{
+  if(!state){ toast("当前没有进行中的角色"); return; }
+  const data = saveData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `斗罗存档_${state.name}_${state.level.toFixed(1)}级.json`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast("已导出存档文件");
+};
+$("#btn-import").onclick = ()=> $("#file-import").click();
+$("#file-import").onchange = (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const d = JSON.parse(reader.result);
+      if(!d.char || !d.char.wuhun) throw new Error("bad");
+      if(state && !confirm("导入会覆盖当前进度，继续？")) return;
+      loadChar(d.char);
+      toast("导入成功");
+      $("#file-import").value = "";
+    }catch(err){
+      toast("存档文件无法识别");
+    }
+  };
+  reader.readAsText(f);
+};
+
+/* 存档码 */
+$("#btn-code-out").onclick = ()=>{
+  if(!state){ toast("当前没有进行中的角色"); return; }
+  const code = toCode(saveData());
+  const ta = $("#code-area");
+  ta.value = code;
+  ta.classList.remove("hidden");
+  $("#btn-code-apply").classList.add("hidden");
+  ta.focus(); ta.select();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(()=>toast("存档码已复制")).catch(()=>toast("请长按全选复制"));
+  } else {
+    toast("请长按全选复制");
+  }
+};
+$("#btn-code-in").onclick = ()=>{
+  const ta = $("#code-area");
+  ta.value = "";
+  ta.placeholder = "把存档码粘贴到这里";
+  ta.classList.remove("hidden");
+  $("#btn-code-apply").classList.remove("hidden");
+  ta.focus();
+};
+$("#btn-code-apply").onclick = ()=>{
+  try{
+    const d = fromCode($("#code-area").value);
+    if(!d || !d.char || !d.char.wuhun) throw new Error("bad");
+    if(state && !confirm("导入会覆盖当前进度，继续？")) return;
+    loadChar(d.char);
+    toast("导入成功");
+  }catch(err){ toast("存档码无效"); }
+};
+
+/* ============ 战斗 ============ */
+const MONSTERS = [
+  {name:"山猪",   year:"十年", attr:"土", maxHp:180, atk:36, def:4,  spd:6,  pattern:["atk","charge","heavy"]},
+  {name:"风狼",   year:"十年", attr:"木", maxHp:146, atk:30, def:3,  spd:13, pattern:["atk","atk","charge","heavy"]},
+  {name:"铁甲犀", year:"十年", attr:"土", maxHp:240, atk:28, def:13, spd:4,  pattern:["atk","atk","charge","heavy"]},
+  {name:"火狐",   year:"十年", attr:"火", maxHp:150, atk:34, def:5,  spd:11, pattern:["atk","charge","heavy"]},
+  {name:"毒蜂",   year:"十年", attr:"木", maxHp:120, atk:32, def:2,  spd:16, pattern:["atk","atk","charge"]},
+  {name:"石猿",   year:"十年", attr:"土", maxHp:200, atk:33, def:9,  spd:5,  pattern:["atk","charge","heavy"]}
+];
+const MONSTERS100 = [
+  {name:"曼陀罗蛇",  year:"百年", attr:"木", maxHp:380, atk:64, def:12, spd:10, pattern:["atk","charge","heavy"]},
+  {name:"鬼藤",      year:"百年", attr:"木", maxHp:420, atk:58, def:14, spd:8,  pattern:["atk","atk","charge","heavy"]},
+  {name:"幽冥灵猫",  year:"百年", attr:"金", maxHp:330, atk:68, def:10, spd:18, pattern:["atk","atk","charge","heavy"]},
+  {name:"火蜥",      year:"百年", attr:"火", maxHp:360, atk:66, def:11, spd:9,  pattern:["atk","charge","heavy"]},
+  {name:"铁背熊",    year:"百年", attr:"土", maxHp:460, atk:58, def:16, spd:6,  pattern:["atk","atk","charge","heavy"]}
+];
+
+const MONSTERS1000 = [
+  {name:"人面魔蛛", year:"千年", attr:"暗", maxHp:820,  atk:104, def:26, spd:14, pattern:["atk","charge","heavy"]},
+  {name:"雷纹蛟",   year:"千年", attr:"金", maxHp:760,  atk:112, def:22, spd:16, pattern:["atk","atk","charge","heavy"]},
+  {name:"血藤",     year:"千年", attr:"木", maxHp:900,  atk:96,  def:24, spd:10, pattern:["atk","charge","heavy"]},
+  {name:"玄水龟",   year:"千年", attr:"水", maxHp:1060, atk:86,  def:42, spd:7,  pattern:["atk","atk","charge","heavy"]},
+  {name:"紫电貂",   year:"千年", attr:"金", maxHp:700,  atk:110, def:20, spd:22, pattern:["atk","atk","charge","heavy"]},
+  {name:"岩甲蝎",   year:"千年", attr:"土", maxHp:960,  atk:96,  def:34, spd:9,  pattern:["atk","charge","heavy"]}
+];
+const MONSTERS10000 = [
+  {name:"暗魔邪神虎", year:"万年", attr:"暗", maxHp:1680, atk:186, def:44, spd:20, pattern:["atk","atk","charge","heavy"]},
+  {name:"大地之王",   year:"万年", attr:"土", maxHp:1900, atk:172, def:52, spd:12, pattern:["atk","charge","heavy"]},
+  {name:"赤炎狮王",   year:"万年", attr:"火", maxHp:1620, atk:192, def:42, spd:16, pattern:["atk","charge","heavy"]},
+  {name:"玄冰蟒",     year:"万年", attr:"水", maxHp:1760, atk:178, def:46, spd:14, pattern:["atk","atk","charge","heavy"]},
+  {name:"金翅鹏",     year:"万年", attr:"金", maxHp:1520, atk:196, def:38, spd:24, pattern:["atk","atk","charge","heavy"]}
+];
+const MONSTERS100000 = [
+  {name:"泰坦巨猿", year:"十万年", attr:"土", maxHp:4200, atk:320, def:90, spd:14, pattern:["atk","atk","charge","heavy"]},
+  {name:"天青牛蟒", year:"十万年", attr:"水", maxHp:4500, atk:300, def:85, spd:16, pattern:["atk","charge","heavy"]}
+];
+
+// 魂兽原型：[名称, 年限, 属性, 技能核心, 主效果, 倍率, 是否增益]
+const HS_ALL = [
+  ["山猪","十年","土","冲撞","撞退目标",1.0,0],
+  ["风狼","十年","木","疾风","连续攻击两次",0.6,0],
+  ["铁甲犀","十年","土","铁甲","护体减伤",0,1],
+  ["火狐","十年","火","狐火","火焰伤害",1.1,0],
+  ["毒蜂","十年","木","毒针","剧毒侵蚀",0.9,0],
+  ["石猿","十年","土","岩拳","重击并击退",1.0,0],
+  ["曼陀罗蛇","百年","木","蛇缠","缠绕目标",1.1,0],
+  ["鬼藤","百年","木","鬼缚","束缚并吸取体力",1.0,0],
+  ["幽冥灵猫","百年","金","幽爪","高暴击斩击",1.3,0],
+  ["火蜥","百年","火","喷焰","群体火焰伤害",0.7,0],
+  ["铁背熊","百年","土","熊抱","重击并眩晕",1.4,0],
+  ["人面魔蛛","千年","暗","魔网","束缚目标",1.2,0],
+  ["雷纹蛟","千年","金","雷纹","雷击并麻痹",1.3,0],
+  ["玄水龟","千年","水","水甲","全队护盾",0,1],
+  ["紫电貂","千年","金","紫电","先手连击",0.7,0],
+  ["血藤","千年","木","血噬","吸血斩击",1.1,0],
+  ["岩甲蝎","千年","土","岩反","反击姿态",0,1],
+  ["暗魔邪神虎","万年","暗","邪爪","无视防御的斩击",1.8,0],
+  ["大地之王","万年","土","地裂","群体震击并眩晕",1.0,0],
+  ["赤炎狮王","万年","火","炎吼","群体火焰伤害",1.1,0],
+  ["玄冰蟒","万年","水","冰封","冰冻目标",1.4,0],
+  ["金翅鹏","万年","金","鹏斩","全体斩击",1.2,0],
+  ["泰坦巨猿","十万年","土","泰坦","巨力重击并破甲",2.5,0],
+  ["天青牛蟒","十万年","水","天青","削弱全体敌人",1.8,0]
+];
+const HS_MAP = {};
+HS_ALL.forEach(h => HS_MAP[h[0]] = h);
+
+const TYPE_COEF = {"强攻":1.15, "敏攻":0.95, "控制":0.85, "辅助":0.70,
+                   "防御":0.85, "食物":0.60, "治疗":0.60, "废":1.00};
+
+function ringSkill(wuhun, hs, ringNo){
+  const [hname, year, hattr, core, main, mult, buff] = hs;
+  const wAttr = wuhun[1], wType = wuhun[2], wName = wuhun[0];
+  const same = (wAttr === hattr);
+  const m = buff ? 0 : +(mult * (TYPE_COEF[wType] || 1) * (same ? 1.2 : 1)).toFixed(2);
+  return {
+    name: wuhun[3] + core,
+    hname, year, hattr, core, main,
+    attr: wAttr,
+    mult: m,
+    buff: !!buff,
+    same,
+    mp: [20, 35, 60, 100][ringNo] || 20,
+    desc: buff ? main : `${main}${same ? " · 同源共鸣" : ""}`
+  };
+}
+const SHENGKE = {"金":"木","木":"土","土":"水","水":"火","火":"金"};
+const BENMING = {
+  "强攻":{mult:1.5, hits:1, desc:"强力一击"},
+  "敏攻":{mult:0.62,hits:2, desc:"连续两击"},
+  "控制":{mult:0.85,hits:1, desc:"控制打击 + 状态"},
+  "辅助":{mult:0.6, hits:1, heal:0.15, desc:"打击并回血"},
+  "防御":{mult:0.7, hits:1, desc:"防御打击"},
+  "食物":{mult:0.5, hits:1, heal:0.10, desc:"打击并回血"},
+  "治疗":{mult:0.45,hits:1, heal:0.20, desc:"打击并回血"},
+  "废":  {mult:1.0, hits:1, desc:"笨拙一击"}
+};
+
+let B = null;
+
+function kezhi(a, b){
+  if(SHENGKE[a] === b) return 1.3;
+  if(SHENGKE[b] === a) return 0.7;
+  return 1.0;
+}
+function statsOf(c){
+  const ringBonus = 1 + 0.08 * ((c.rings || []).length);
+  const coef = TIERS[c.tier].coef * ringBonus;
+  return {
+    maxHp: Math.round((100 + 20*c.level) * coef),
+    atk:   Math.round((10 + 3*c.level) * coef),
+    def:   Math.round((5 + 2*c.level) * coef),
+    spd:   Math.round((10 + 1.5*c.level) * coef),
+    maxMp: Math.round((50 + 5*c.level) * coef)
+  };
+}
+function maxLevelOf(c){ return 10 * ((c.rings || []).length + 1); }
+
+function calcDmg(atk, mult, aAttr, dAttr, def, defDown){
+  const eff = def * (1 - (defDown || 0));
+  const base = atk * mult * (1 - eff/(eff + 100));
+  return Math.max(1, Math.round(base * kezhi(aAttr, dAttr) * (0.9 + Math.random()*0.2)));
+}
+
+function intentText(){
+  if(!B) return "";
+  const e = B.e;
+  if(e.stun > 0) return "💫 它被定住了，这一回合动不了";
+  const act = e.pattern[e.pi % e.pattern.length];
+  if(act === "charge") return "⚡ 它开始蓄力 —— 下回合是重击";
+  if(act === "heavy")  return "☠ 重击将至，防御可以看破";
+  return "🗡 它准备冲撞";
+}
+
+function addLog(html){
+  if(!B) return;
+  B.log.push(html);
+  const el = $("#blog");
+  el.innerHTML = B.log.map(x => `<div>${x}</div>`).join("");
+  el.scrollTop = el.scrollHeight;
+}
+function floatNum(sel, text){
+  const host = $(sel);
+  const el = document.createElement("div");
+  el.className = "floatnum";
+  el.textContent = text;
+  host.appendChild(el);
+  setTimeout(()=>el.remove(), 900);
+}
+function shake(sel){
+  const el = $(sel);
+  el.classList.remove("shake");
+  void el.offsetWidth;
+  el.classList.add("shake");
+}
+
+function renderBattle(){
+  if(!B) return;
+  const p = B.p, e = B.e;
+  $("#e-name").textContent = e.name;
+  $("#e-year").textContent = `${e.year} · ${e.attr}属性`;
+  $("#e-hp-txt").textContent = `${Math.max(0,e.hp)}/${e.maxHp}`;
+  $("#e-hp-bar").style.width = Math.max(0, e.hp/e.maxHp*100) + "%";
+  $("#e-intent").textContent = intentText();
+
+  $("#p-name").textContent = p.name;
+  $("#p-realm").textContent = `${state.level.toFixed(1)} 级 · ${realm(state.level)}`;
+  $("#p-hp-txt").textContent = `${Math.max(0,p.hp)}/${p.maxHp}`;
+  $("#p-hp-bar").style.width = Math.max(0, p.hp/p.maxHp*100) + "%";
+  $("#p-mp-bar").style.width = Math.max(0, p.mp/p.maxMp*100) + "%";
+
+  renderCommands();
+}
+
+function renderCommands(){
+  const p = B.p;
+  const out = [];
+  out.push(`<button class="cmd" data-cmd="atk">普攻<small>1.0 倍 · 回 10 魂力</small></button>`);
+  out.push(`<button class="cmd" data-cmd="skill" ${p.mp < 20 ? "disabled" : ""}>${p.benming}<small>本命技 · 20 魂力</small></button>`);
+  (p.skills || []).forEach((s, i) => {
+    out.push(`<button class="cmd" data-cmd="ring" data-i="${i}" ${p.mp < s.mp ? "disabled" : ""}>${s.name}<small>${s.year}魂环 · ${s.mp} 魂力</small></button>`);
+  });
+  out.push(`<button class="cmd" data-cmd="guard">防御<small>减伤 50% · 可看破重击</small></button>`);
+  out.push(`<button class="cmd" data-cmd="flee">逃跑<small>50% 成功率</small></button>`);
+  out.push(state.dart
+    ? `<button class="cmd" data-cmd="dart" ${p.dartUses <= 0 ? "disabled" : ""}>暗器<small>无视30%防御 · 剩 ${p.dartUses} 次</small></button>`
+    : `<button class="cmd" data-cmd="dart" disabled>暗器<small>尚未持有</small></button>`);
+  out.push(`<button class="cmd" data-cmd="relic" disabled>魂导器<small>尚未持有</small></button>`);
+  $("#cmds").innerHTML = out.join("");
+}
+
+const POOLS = {"十年":MONSTERS, "百年":MONSTERS100, "千年":MONSTERS1000, "万年":MONSTERS10000, "十万年":MONSTERS100000};
+const ALL_MONSTERS = [].concat(MONSTERS, MONSTERS100, MONSTERS1000, MONSTERS10000, MONSTERS100000);
+const MONSTER_BY_NAME = {};
+ALL_MONSTERS.forEach(m => MONSTER_BY_NAME[m.name] = m);
+const RING_MIN = ["百年", "千年", "千年", "万年"];
+const YEAR_RANK = {"十年":1, "百年":2, "千年":3, "万年":4, "十万年":5};
+
+function ringMinFor(c){
+  const i = (c.rings || []).length;
+  return RING_MIN[i] || "万年";
+}
+
+function startBattle(tier, forcedName){
+  if(!state){ toast("先创建角色"); return; }
+  const c = state;
+  tier = tier || "十年";
+  const s = statsOf(c);
+  const w = c.wuhun[0];
+  const pool = POOLS[tier] || MONSTERS;
+  let m = null;
+  if(forcedName){
+    m = MONSTER_BY_NAME[forcedName];
+  }
+  if(!m) m = pick(pool);
+  const f = tier === "十年" ? Math.max(0.65, Math.min(1.45, 1 + (c.level - 7) * 0.12)) : 1;
+
+  const cap = maxLevelOf(c);
+  if(tier === "百年" && c.level < cap){
+    toast(`魂力还没圆满（${c.level.toFixed(1)}/${cap}），吸收不了魂环`);
+  }
+
+  B = {
+    p:{
+      name:c.name, attr:w[1], type:w[2], benming:w[4],
+      hp:s.maxHp, maxHp:s.maxHp, mp:s.maxMp, maxMp:s.maxMp,
+      atk:s.atk, def:s.def, spd:s.spd, guard:false,
+      dartUses: state.dart ? 3 : 0,
+      skills:(c.rings || []).map(r => r.skill).filter(Boolean)
+    },
+    e:{
+      name:m.name, year:m.year, attr:m.attr,
+      hp:Math.round(m.maxHp*f), maxHp:Math.round(m.maxHp*f),
+      atk:Math.round(m.atk*f), def:Math.round(m.def*f), spd:m.spd,
+      pattern:m.pattern, pi:0, stun:0, burn:0, poison:0, defDown:0
+    },
+    round:1, over:false, log:[]
+  };
+
+  $("#battle-result").innerHTML = "";
+  $("#battle-title").textContent = `遭遇 · ${m.name}`;
+  addLog(`你遇上了一只<span class="hl">${m.year}${m.name}</span>（${m.attr}属性）。`);
+  if(tier === "百年") addLog("击破它，就可能得到第一枚魂环。");
+  addLog(intentText());
+  renderBattle();
+  show("s-battle");
+}
+
+function applyAttrEffect(p, e, total){
+  switch(p.attr){
+    case "金": e.defDown = 0.2; addLog(`${e.name} 被破甲，防御下降。`); break;
+    case "木": e.poison = 3; addLog(`${e.name} 中毒了。`); break;
+    case "水": if(Math.random() < 0.30){ e.stun = 1; addLog(`${e.name} 被冰冻！`); } break;
+    case "火": e.burn = 3; addLog(`${e.name} 陷入灼烧。`); break;
+    case "土": if(Math.random() < 0.25){ e.stun = 1; addLog(`${e.name} 被震晕！`); } break;
+    case "暗": {
+      const h = Math.round(total * 0.30);
+      p.hp = Math.min(p.maxHp, p.hp + h);
+      addLog(`吸血回复 ${h} 点体力。`);
+      break;
+    }
+  }
+}
+
+function playerAction(cmd, idx){
+  const p = B.p, e = B.e;
+
+  if(cmd === "dart"){
+    if(p.dartUses <= 0){ addLog("暗器已经用完了。"); return false; }
+    p.dartUses--;
+    const d = calcDmg(p.atk, 1.5, p.attr, e.attr, Math.round(e.def * 0.7), e.defDown);
+    e.hp -= d;
+    floatNum("#enemy-card", "-"+d);
+    shake("#enemy-card");
+    addLog(`你掷出暗器，撕裂了它的防御，造成 ${d} 点伤害。`);
+    if(e.hp <= 0){ endBattle("win"); return false; }
+    return true;
+  }
+
+  if(cmd === "ring"){
+    const s = (p.skills || [])[idx];
+    if(!s){ addLog("没有这个魂技。"); return true; }
+    if(p.mp < s.mp){ addLog("魂力不足，用不出来。"); return false; }
+    p.mp -= s.mp;
+    if(s.buff){
+      const h = Math.round(p.maxHp * 0.25);
+      p.hp = Math.min(p.maxHp, p.hp + h);
+      p.guard = true;
+      addLog(`你发动<span class="hl">${s.name}</span>，护体并回复 ${h} 点体力。`);
+    } else {
+      const hits = (s.core === "疾风" || s.core === "紫电") ? 2 : 1;
+      let total = 0;
+      for(let i=0;i<hits;i++){
+        const d = calcDmg(p.atk, s.mult, s.attr, e.attr, e.def, e.defDown);
+        e.hp -= d; total += d;
+      }
+      floatNum("#enemy-card", "-"+total);
+      shake("#enemy-card");
+      addLog(`你发动<span class="hl">${s.name}</span>，造成 ${total} 点伤害。`);
+      applyAttrEffect(p, e, total);
+    }
+    if(e.hp <= 0){ endBattle("win"); return false; }
+    return true;
+  }
+
+  if(cmd === "atk" || cmd === "skill"){
+    if(cmd === "skill"){
+      if(p.mp < 20){ addLog("魂力不足，用不出本命技。"); return false; }
+      p.mp -= 20;
+      const cfg = BENMING[p.type] || BENMING["废"];
+      let total = 0;
+      for(let i=0;i<cfg.hits;i++){
+        const d = calcDmg(p.atk, cfg.mult, p.attr, e.attr, e.def, e.defDown);
+        e.hp -= d; total += d;
+      }
+      floatNum("#enemy-card", "-"+total);
+      shake("#enemy-card");
+      addLog(`你发动<span class="hl">${p.benming}</span>，造成 ${total} 点伤害。`);
+      applyAttrEffect(p, e, total);
+      if(cfg.heal){
+        const h = Math.round(p.maxHp * cfg.heal);
+        p.hp = Math.min(p.maxHp, p.hp + h);
+        addLog(`魂力回流，回复 ${h} 点体力。`);
+      }
+    } else {
+      const d = calcDmg(p.atk, 1.0, p.attr, e.attr, e.def, e.defDown);
+      e.hp -= d;
+      p.mp = Math.min(p.maxMp, p.mp + 10);
+      floatNum("#enemy-card", "-"+d);
+      shake("#enemy-card");
+      addLog(`你发起普通攻击，造成 ${d} 点伤害。`);
+    }
+    if(e.hp <= 0){ endBattle("win"); return false; }
+    return true;
+  }
+
+  if(cmd === "guard"){ p.guard = true; addLog("你摆出防御架势。"); return true; }
+
+  if(cmd === "flee"){
+    if(Math.random() < 0.5){ endBattle("flee"); return false; }
+    addLog("逃跑失败！");
+    return true;
+  }
+  return true;
+}
+
+function enemyAct(){
+  const p = B.p, e = B.e;
+  if(e.stun > 0){ e.stun--; addLog(`${e.name} 无法行动。`); return; }
+
+  const act = e.pattern[e.pi % e.pattern.length];
+  e.pi++;
+
+  if(act === "charge"){ addLog(`${e.name} 正在蓄力……`); return; }
+
+  const mult = act === "heavy" ? 2.5 : 1.0;
+  const d0 = calcDmg(e.atk, mult, e.attr, p.attr, p.def, 0);
+
+  if(p.guard){
+    if(act === "heavy"){
+      p.guard = false;
+      addLog(`<span class="hl">你看破了重击</span>，伤害完全抵消！`);
+      const cnt = calcDmg(p.atk, 1.2, p.attr, e.attr, e.def, e.defDown);
+      e.hp -= cnt;
+      floatNum("#enemy-card", "-"+cnt);
+      shake("#enemy-card");
+      addLog(`反击造成 ${cnt} 点伤害。`);
+      if(e.hp <= 0) endBattle("win");
+      return;
+    }
+    p.guard = false;
+    const half = Math.max(1, Math.round(d0/2));
+    p.hp -= half;
+    floatNum("#player-card", "-"+half);
+    shake("#player-card");
+    addLog(`你挡下攻击，仅受 ${half} 点伤害。`);
+  } else {
+    p.hp -= d0;
+    floatNum("#player-card", "-"+d0);
+    shake("#player-card");
+    addLog(`${e.name} 使用${act === "heavy" ? "蓄力重击" : "冲撞"}，造成 ${d0} 点伤害。`);
+  }
+  if(p.hp <= 0) endBattle("lose");
+}
+
+function endRound(){
+  if(B.over) return;
+  const p = B.p, e = B.e;
+
+  if(e.burn > 0){
+    const d = Math.round(p.atk * 0.2);
+    e.hp -= d; e.burn--;
+    addLog(`${e.name} 受到灼烧，损失 ${d} 点。`);
+  }
+  if(e.poison > 0){
+    const d = Math.max(1, Math.round(e.maxHp * 0.05));
+    e.hp -= d; e.poison--;
+    addLog(`${e.name} 毒发，损失 ${d} 点。`);
+  }
+  if(e.hp <= 0){ endBattle("win"); return; }
+
+  p.mp = Math.min(p.maxMp, p.mp + Math.round(p.maxMp * 0.05) + (state.xuantian ? 3 : 0));
+  B.round++;
+  renderBattle();
+  addLog(intentText());
+}
+
+function turn(cmd, idx){
+  if(!B || B.over) return;
+  if(cmd !== "guard") B.p.guard = false;
+
+  const pFirst = B.p.spd >= B.e.spd;
+  const order = pFirst ? ["p","e"] : ["e","p"];
+  for(const who of order){
+    if(B.over) break;
+    if(who === "p"){ if(!playerAction(cmd, idx)) return; }
+    else { enemyAct(); }
+  }
+  if(B.over) return;
+  endRound();
+}
+
+function showBattleResult(html){
+  $("#battle-result").innerHTML =
+    `<div class="result">${html}</div><button class="btn primary" id="btn-battle-back">返回</button>`;
+  $("#btn-battle-back").onclick = ()=>{
+    const won = !!(B && B.e.hp <= 0);
+    B = null;
+    if(afterBattle){
+      const f = afterBattle; afterBattle = null;
+      f(won);
+      return;
+    }
+    if(villageReturn){
+      villageReturn = false; nodeCtx = null;
+      renderVillage(); show("s-village");
+    } else {
+      renderMain(); show("s-main");
+    }
+  };
+}
+
+function endBattle(kind){
+  if(!B || B.over) return;
+  B.over = true;
+  const c = state;
+  const e = B.e;
+
+  if(kind === "win"){
+    const cap = maxLevelOf(c);
+    const before = c.level;
+    const rings = c.rings || [];
+    const minYear = ringMinFor(c);
+    const canRing = (YEAR_RANK[e.year] >= YEAR_RANK[minYear]) && (before >= cap) && (rings.length < (c.maxRings || 4));
+    const nodeReward = nodeCtx ? applyNode(nodeCtx) : "";
+
+    c.kills = (c.kills || 0) + 1;
+    c.materials = c.materials || {};
+    const n = 1 + Math.floor(Math.random()*2);
+    c.materials["兽皮"] = (c.materials["兽皮"] || 0) + n;
+
+    if(!canRing && c.level < cap){
+      c.level = Math.min(cap, +(c.level + 0.1).toFixed(1));
+    }
+    autoSave();
+    renderBattle();
+
+    if(canRing){ offerRing(e); return; }
+
+    const capNote = (c.level >= cap)
+      ? `<br><span style="color:#ffd98a">已到 ${cap} 级瓶颈，需要吸收魂环才能继续提升。</span>` : "";
+    showBattleResult(`${nodeReward ? nodeReward + "<div class='sepline'></div>" : ""}
+      击败了 ${e.year}${e.name}！<br>
+      魂力 +${(c.level - before).toFixed(1)} → ${c.level.toFixed(1)} 级（${realm(c.level)}）<br>
+      获得 兽皮 ×${n}${capNote}`);
+    return;
+  }
+
+  if(kind === "lose"){
+    c.level = Math.max(1, +(c.level - 0.1).toFixed(1));
+    autoSave();
+    renderBattle();
+    showBattleResult(`你被打晕了。<br>醒来时魂兽已经离开，魂力倒扣 0.1（现 ${c.level.toFixed(1)} 级）。`);
+    return;
+  }
+
+  renderBattle();
+  showBattleResult("你成功脱身，什么也没得到。");
+}
+
+/* ============ 序章 · 圣魂村 ============ */
+let nodeCtx = null;
+let villageReturn = false;
+
+const VILLAGE_NODES = [
+  {id:"v1",    name:"村口打谷场", hint:"几只山猪在翻晒谷子，王婶的嗓子都喊哑了。"},
+  {id:"v2",    name:"后山小径",   hint:"石缝里飘着一股淡淡的草香。"},
+  {id:"v3",    name:"溪边乱石",   hint:"溪水边散落着啃剩的兽骨。"},
+  {id:"v4",    name:"后山深处",   hint:"岩洞里有微光，洞口盘着什么东西。"},
+  {id:"night", name:"夜半异响",   hint:"只有夜深人静时，才可能察觉到什么。"}
+];
+
+function clearedCount(){
+  const f = state.flags || {};
+  return ["v1","v2","v3","v4"].filter(k => f[k]).length;
+}
+function markNode(id){
+  state.flags = state.flags || {};
+  state.flags[id] = true;
+  autoSave();
+}
+function gainInnate(v){
+  state.innate = Math.min(10, +(state.innate + v).toFixed(1));
+  autoSave();
+}
+
+function renderVillage(){
+  const f = state.flags || {};
+  const cleared = clearedCount();
+  $("#village-body").innerHTML = VILLAGE_NODES.map(n => {
+    const done = !!f[n.id];
+    const locked = n.id === "night" && cleared < 2 && !done;
+    const tag = done ? `<span class="vtag done">已完成</span>`
+              : locked ? `<span class="vtag locked">未解锁</span>` : "";
+    return `<div class="vnode ${done?"done":""} ${locked?"locked":""}" data-node="${n.id}">
+      ${tag}<div class="vn">${n.name}</div><div class="vm">${n.hint}</div></div>`;
+  }).join("");
+  $("#village-foot").textContent = cleared >= 2
+    ? "最近几夜，后山总传来奇怪的呼吸声……"
+    : `已完成 ${cleared} / 4`;
+}
+
+function nodeScene(title, html, buttons){
+  $("#node-title").textContent = title;
+  const body = $("#node-body");
+  body.innerHTML = html;
+  buttons.forEach((b, i) => {
+    const el = document.createElement("button");
+    el.className = "btn" + (i === 0 ? " primary" : "");
+    el.textContent = b.label;
+    el.onclick = b.go;
+    body.appendChild(el);
+  });
+}
+
+function nodeResult(text){
+  const body = $("#node-body");
+  body.innerHTML = `<div class="result">${text}</div>`;
+  const el = document.createElement("button");
+  el.className = "btn primary";
+  el.textContent = "返回村庄";
+  el.onclick = ()=>{ renderVillage(); show("s-village"); };
+  body.appendChild(el);
+  autoSave();
+}
+
+function startNodeBattle(id, monsterName){
+  nodeCtx = id;
+  villageReturn = true;
+  startBattle("十年", monsterName);
+}
+
+function applyNode(id){
+  const c = state;
+  c.flags = c.flags || {};
+  if(c.flags[id]) return "";
+  c.flags[id] = true;
+  c.materials = c.materials || {};
+
+  if(id === "v1"){
+    c.materials["兽皮"] = (c.materials["兽皮"] || 0) + 2;
+    c.rep = (c.rep || 0) + 1;
+    return "王婶塞给你两张兽皮。<br>村人好感 +1";
+  }
+  if(id === "v3"){
+    c.materials["兽皮"] = (c.materials["兽皮"] || 0) + 2;
+    c.materials["兽筋"] = (c.materials["兽筋"] || 0) + 1;
+    return "你从兽骨堆里挑出能用的筋。<br>兽皮 +2　兽筋 +1";
+  }
+  if(id === "v4"){
+    gainInnate(0.1);
+    c.blueprints = c.blueprints || [];
+    c.blueprints.push("淬毒刺");
+    return "岩洞深处有一株灵草，还有一张被油布包着的图纸。<br>先天 +0.1　获得图纸「淬毒刺」";
+  }
+  return "";
+}
+
+function openNode(id){
+  if(id === "v1"){
+    nodeScene("村口打谷场",
+      `<div class="scene">谷子被拱翻了一大片，三只山猪正在田埂上哼哼。<br>王婶举着扫帚不敢上前：“快帮我赶走它们！”</div>`,
+      [
+        {label:"冲上去赶走它们", go:()=> startNodeBattle("v1", "山猪")},
+        {label:"先躲起来，等它们走", go:()=>{
+          markNode("v1");
+          nodeResult("你躲到草垛后面，等了好一阵。<br>山猪慢悠悠地走了，谷子又少了一片。<br>王婶没说什么，只是叹了口气。");
+        }}
+      ]);
+    return;
+  }
+  if(id === "v2"){
+    nodeScene("后山小径",
+      `<div class="scene">石缝里挤着两株灵草，叶片上有细密的银纹，是十年生的。<br>在村里，这种草能换半袋米。</div>`,
+      [
+        {label:"全采走（先天 +0.2）", go:()=>{
+          markNode("v2"); gainInnate(0.2);
+          nodeResult("你把两株都拔了，小心收进怀里。<br><b>先天魂力 +0.2</b>");
+        }},
+        {label:"只采一株，留一株（先天 +0.1，好感 +1）", go:()=>{
+          markNode("v2"); gainInnate(0.1); state.rep = (state.rep||0) + 1;
+          nodeResult("你只取了一株，把另一株连土培好。<br><b>先天魂力 +0.1</b>　村人好感 +1");
+        }}
+      ]);
+    return;
+  }
+  if(id === "v3"){
+    nodeScene("溪边乱石",
+      `<div class="scene">浅滩的石头上有干涸的血迹，一只风狼正低头饮水。<br>它耳朵动了动，已经发现你了。</div>`,
+      [
+        {label:"动手（战斗）", go:()=> startNodeBattle("v3", "风狼")},
+        {label:"慢慢退走", go:()=>{
+          markNode("v3");
+          nodeResult("你一步一步退出了乱石堆。<br>风狼盯着你，直到你消失在树后。");
+        }}
+      ]);
+    return;
+  }
+  if(id === "v4"){
+    nodeScene("后山深处",
+      `<div class="scene">岩洞前盘着一只石猿，毛色像青苔一样。<br>洞里透出一点微光，像是有什么东西在反光。</div>`,
+      [
+        {label:"硬闯（精英战）", go:()=> startNodeBattle("v4", "石猿")},
+        {label:"记下位置，改天再来", go:()=>{
+          markNode("v4");
+          nodeResult("你没有惊动它，记下了洞口的位置。<br>可等你再回来时，洞里已经空了。");
+        }}
+      ]);
+    return;
+  }
+  if(id === "night"){
+    nodeScene("夜半异响",
+      `<div class="scene">半夜你被冻醒，听见后山传来极轻的呼吸声——<br>一长一短，很有规律，像是在吐纳。</div>`,
+      [
+        {label:"披上衣服，摸黑去看看", go: nightSecond},
+        {label:"翻个身继续睡", go:()=>{
+          markNode("night");
+          nodeResult("你翻了个身，很快又睡着了。<br>第二天醒来，什么也没想起来。");
+        }}
+      ]);
+    return;
+  }
+}
+
+function nightSecond(){
+  nodeScene("夜半异响",
+    `<div class="scene">月光下，一个瘦小的身影盘膝坐在石头上，双手结着奇怪的手印，胸口有极淡的白气进出。<br><br>是唐三。</div>`,
+    [
+      {label:"替他望风，什么也不问", go:()=>{
+        state.xuantian = 1;
+        state.rep = (state.rep || 0) + 2;
+        markNode("night");
+        nodeResult(`<span class="hl">你们一起守到了天亮。</span><br>
+          临走前，他忽然开口：“……你想学吗？”<br>然后念了一段口诀给你听。<br><br>
+          <b>获得：玄天功 · 一重</b><br>
+          修炼速度 ×1.15；战斗中每回合额外回复 3 魂力。<br>
+          村人好感 +2`);
+      }},
+      {label:"悄悄退开，装作没看见", go:()=>{
+        markNode("night");
+        nodeResult("你退了回去。<br>第二天唐三照常和你打招呼，好像什么都没发生。");
+      }},
+      {label:"出声打招呼", go:()=>{
+        markNode("night");
+        nodeResult("“唐三？”你喊了一声。<br>他猛地回头，手印立刻散了，脸色很难看。<br>“……你什么都没看见。”说完他就走了。");
+      }},
+      {label:"上前要求他教你", go:()=>{
+        markNode("night");
+        nodeResult("“这是我家传的东西，不能外传。”<br>他拒绝得很干脆，但看你的眼神比之前柔和了些。");
+      }}
+    ]);
+}
+
+$("#village-back").onclick = ()=>{ renderMain(); show("s-main"); };
+$("#node-back").onclick = ()=>{ renderVillage(); show("s-village"); };
+$("#village-body").addEventListener("click", (e)=>{
+  const el = e.target.closest("[data-node]");
+  if(!el) return;
+  const id = el.dataset.node;
+  const f = state.flags || {};
+  if(f[id]){ toast("这里已经没什么新鲜事了"); return; }
+  if(id === "night" && clearedCount() < 2){ toast("还不到时候，先在村里多走走"); return; }
+  openNode(id);
+});
+
+/* ============ 剧情主线 ============ */
+let afterBattle = null;
+
+const CHAPTERS = {
+  1: "第一章 · 诺丁学院",
+  2: "第二章 · 史莱克",
+  3: "第三章 · 星斗大森林",
+  4: "第四章 · 魂师大赛",
+  5: "终章 · 武魂殿夜袭"
+};
+
+function storyInit(){
+  if(!state.story) state.story = { scene:"ch1_a", chapter:1, path:null, flags:{} };
+  if(!state.story.flags) state.story.flags = {};
+}
+function sf(k, v){
+  storyInit();
+  if(v !== undefined) state.story.flags[k] = v;
+  return state.story.flags[k];
+}
+
+function train(n){
+  const c = state;
+  const cap = maxLevelOf(c);
+  if(c.level >= cap){ toast(`已到 ${cap} 级瓶颈，需要吸收魂环`); return; }
+  c.level = Math.min(cap, +(c.level + n).toFixed(1));
+  autoSave();
+  renderMain();
+  toast(`闭关苦修，魂力 +${n}　现 ${c.level.toFixed(1)} 级`);
+}
+
+function addBtn(text, fn, primary){
+  const b = document.createElement("button");
+  b.className = "btn" + (primary ? " primary" : "");
+  b.textContent = text;
+  b.onclick = fn;
+  $("#story-body").appendChild(b);
+}
+
+function goScene(id){
+  storyInit();
+  state.story.scene = id;
+  const sc = SCENES[id];
+  if(sc && sc.ch) state.story.chapter = sc.ch;
+  autoSave();
+  renderScene();
+  show("s-story");
+}
+
+function renderScene(){
+  storyInit();
+  const c = state;
+  const sc = SCENES[c.story.scene];
+  if(!sc){ goScene("ch1_a"); return; }
+
+  $("#story-chap").textContent = CHAPTERS[c.story.chapter] || "";
+
+  // 等级门槛
+  if(sc.need && c.level < sc.need){
+    $("#story-title").textContent = "闭关修炼";
+    $("#story-body").innerHTML = `<div class="scene">${sc.needText || "这条路还差一点实力。"}<br><br>你当前魂力 <b>${c.level.toFixed(1)}</b> 级，至少要到 <b>${sc.need.toFixed(1)}</b> 级。</div>`;
+    addBtn("闭关修炼（+0.5 级）", ()=>{ train(0.5); renderScene(); }, true);
+    addBtn("返回主界面", ()=>{ renderMain(); show("s-main"); });
+    return;
+  }
+
+  if(sc.end){
+    $("#story-title").textContent = "结局";
+    $("#story-body").innerHTML = `<div class="scene">${typeof sc.x === "function" ? sc.x(c) : sc.x}</div>`;
+    state.ended = c.story.scene;
+    autoSave();
+    addBtn("回到主界面", ()=>{ renderMain(); show("s-main"); }, true);
+    addBtn("新的开始", ()=>{ if(confirm("重新开始一局？当前进度仍在存档中。")){ state = null; show("s-new"); } });
+    return;
+  }
+
+  $("#story-title").textContent = typeof sc.t === "function" ? sc.t(c) : sc.t;
+  const txt = typeof sc.x === "function" ? sc.x(c) : sc.x;
+  const box = $("#story-body");
+  box.innerHTML = `<div class="scene">${txt}</div>`;
+
+  (sc.c || []).forEach(ch => {
+    if(ch.req && !ch.req(c)) return;
+    const label = typeof ch.l === "function" ? ch.l(c) : ch.l;
+    addBtn(label, () => {
+      if(ch.act) ch.act(c);
+      if(ch.fight){
+        afterBattle = won => {
+          if(won) goScene(ch.next);
+          else { renderScene(); show("s-story"); }
+        };
+        startBattle(ch.fight[0], ch.fight[1]);
+        return;
+      }
+      if(ch.go) goScene(ch.go);
+    }, !!ch.primary);
+  });
+}
+
+/* ---------- 剧情内容 ---------- */
+const SCENES = {
+
+  /* 第一章 · 诺丁学院 */
+  ch1_a: {
+    ch:1, t:"诺丁城",
+    x: c => `马车停在城门口时，天刚亮。<br>唐三背着一个旧布包，站在你旁边，抬头看着城门上的三个字。<br><br>“走吧。”他说。`,
+    c:[
+      {l:"跟着他直接去学院报名", go:"ch1_b", primary:true},
+      {l:"先在城里转转", go:"ch1_market"}
+    ]
+  },
+  ch1_market: {
+    ch:1, t:"诺丁城 · 西市",
+    x: c => `西市尽头有个瘸腿老铁匠，摊上摆着几枚生了锈的短刃。<br>“小魂师？想学做暗器，得先从打磨开始。”`,
+    c:[
+      {l:"买下他压箱底的旧图纸", act:c=>{ c.dart = true; sf("dart_learned",1); }, go:"ch1_b"},
+      {l:"只是看看", go:"ch1_b"}
+    ]
+  },
+  ch1_b: {
+    ch:1, t:"诺丁学院 · 报名处",
+    x: c => `登记处的老师头也不抬：“工读生还是贵族生？”<br>工读生免学费，但要干活；贵族生住单间、吃小灶。`,
+    c:[
+      {l:"做工读生", act:c=>{ c.rep=(c.rep||0)+1; sf("working_student",1); }, go:"ch1_c"},
+      {l:"做贵族生", act:c=>{ c.gold=(c.gold||0)+1; sf("noble",1); }, go:"ch1_c"}
+    ]
+  },
+  ch1_c: {
+    ch:1, t:"七舍",
+    x: c => `刚放下行李，走廊上就传来一声闷响。<br>萧老大把王圣按在墙上：“工读生也配住七舍？”<br>唐三站在门边，没有说话，只是慢慢卷起了袖子。`,
+    c:[
+      {l:"上去把萧老大拉开", act:c=>{ sf("helped_wang",1); c.rep=(c.rep||0)+1; }, go:"ch1_d"},
+      {l:"站在唐三旁边，等他先动", act:c=>{ sf("stood_by",1); }, go:"ch1_d"},
+      {l:"转身走开", act:c=>{ sf("walked_away",1); }, go:"ch1_d"}
+    ]
+  },
+  ch1_d: {
+    ch:1, t:"小舞",
+    x: c => `夜里，你的被子忽然被人拽走了一半。<br>一个扎着长蝎子辫的女孩抱着被子坐起来，理直气壮地看着你：“我冷。”`,
+    c:[
+      {l:"把被子让给她", act:c=>{ sf("nice_xiaowu",1); c.rep=(c.rep||0)+1; }, go:"ch1_e"},
+      {l:"抢回来", act:c=>{ sf("mean_xiaowu",1); }, go:"ch1_e"}
+    ]
+  },
+  ch1_e: {
+    ch:1, t:"玉小刚",
+    x: c => `第二天早课，一个瘦削、脸色发白的男人站在讲台上，指尖转着一根粉笔。<br>“我叫玉小刚。有人说我只会纸上谈兵。”<br>“但我知道，每个人该配几年级的魂环——包括你。”`,
+    c:[
+      {l:"站起来向他请教", act:c=>{ sf("master",1); }, go:"ch1_f"},
+      {l:"低头不说话", go:"ch1_f"}
+    ]
+  },
+  ch1_f: {
+    ch:1, t:"第一枚魂环", need:10,
+    needText:"半年过去，你的魂力停在九级，怎么都上不去。<br>大师说过：十级之前，必须有一枚魂环。",
+    x: c => `你的魂力停在十级前夜，像一口气堵在胸口。<br>学院后山的方向，传来低低的兽吼。`,
+    c:[
+      {l:"去后山猎第一枚魂环", fight:["百年","曼陀罗蛇"], next:"ch1_g", primary:true},
+      {l:"再找大师确认一次", go:"ch1_f2"}
+    ]
+  },
+  ch1_f2: {
+    ch:1, t:"大师的忠告",
+    x: c => `“第一枚魂环，选百年以上，别贪千年。”大师背着手。<br>“吸收魂环有风险，撑不住就碎了。你的武魂属性，会决定你得到什么魂技。”`,
+    c:[
+      {l:"去后山猎魂环", fight:["百年","曼陀罗蛇"], next:"ch1_g", primary:true},
+      {l:"先去别处再练练", act:c=>{ show("s-main"); renderMain(); }}
+    ]
+  },
+  ch1_g: {
+    ch:1, t:"暗器课",
+    x: c => c.xuantian
+      ? `你半夜替他望风的事，唐三一直记着。<br>一天夜里，他从袖中抖出一枚细如牛毛的针：“我教你点东西。”`
+      : `唐三正在打磨一枚细针，见你盯着看，便递过来一枚：“想学吗？”`,
+    c:[
+      {l:"认真学", act:c=>{ c.dart = true; sf("dart_learned",1); }, go:"ch1_end"},
+      {l:"没兴趣", go:"ch1_end"}
+    ]
+  },
+  ch1_end: {
+    ch:1, t:"离开诺丁",
+    x: c => `六年一晃而过。<br>你和唐三、小舞一起走出诺丁城，往索托城去。<br>听说那里有所奇怪的学院，只收怪物。`,
+    c:[
+      {l:"前往索托城", go:"ch2_a", primary:true}
+    ]
+  },
+
+  /* 第二章 · 史莱克 */
+  ch2_a: {
+    ch:2, t:"索托城 · 史莱克",
+    x: c => `一所破得不像学院的学院。报名处坐着个戴眼镜的中年人，只问一句：<br>“你凭什么进来？”`,
+    c:[
+      {l:"直接动手，让他看看", fight:["百年","铁背熊"], next:"ch2_b", primary:true},
+      {l:"报出大师的名字", act:c=>{ sf("by_master",1); }, go:"ch2_b"}
+    ]
+  },
+  ch2_b: {
+    ch:2, t:"史莱克七怪",
+    x: c => `戴沐白抱着手臂打量你，马红俊在一旁啃鸡腿，奥斯卡递来一根香肠：“吃了能回魂力，真的。”<br>宁荣荣抬了抬下巴：“你排老几？”`,
+    c:[
+      {l:"接下戴沐白的挑衅", act:c=>{ sf("beat_dai",1); }, go:"ch2_c"},
+      {l:"先吃那根香肠", act:c=>{ sf("ate_sausage",1); c.rep=(c.rep||0)+1; }, go:"ch2_c"}
+    ]
+  },
+  ch2_c: {
+    ch:2, t:"索托大斗魂场",
+    x: c => `斗魂场的灯比城里任何地方都亮。<br>台上两个人进去，往往只下来一个。`,
+    c:[
+      {l:"上台打一场", fight:["百年","幽冥灵猫"], next:"ch2_d"},
+      {l:"在看台上观察", act:c=>{ sf("watched_arena",1); }, go:"ch2_d"}
+    ]
+  },
+  ch2_d: {
+    ch:2, t:"深夜访客",
+    x: c => `客栈房门被敲响。<br>门外站着个穿武魂殿制服的中年人，笑容温和：<br>“你的天赋不该埋没在史莱克。武魂殿能给你魂环、资源，还有——一条更快的路。”`,
+    c:[
+      {l:"接下他的令牌", act:c=>{ sf("wuhundian",1); c.story.path="wuhundian"; }, go:"ch2_d2", primary:true},
+      {l:"把门关上", act:c=>{ sf("refused",1); c.story.path="shrek"; }, go:"ch2_d2"},
+      {l:"先收下，不置可否", act:c=>{ sf("double",1); }, go:"ch2_d2"}
+    ]
+  },
+  ch2_d2: {
+    ch:2, t:"第二枚魂环", need:20,
+    needText:"魂力卡在二十级。第二枚魂环，至少要千年魂兽。",
+    x: c => `二十级的门槛，比十级时更硬。<br>星斗大森林外围，有千年级的魂兽出没。`,
+    c:[
+      {l:"去猎千年魂兽", fight:["千年","雷纹蛟"], next:"ch2_end", primary:true}
+    ]
+  },
+  ch2_end: {
+    ch:2, t:"三年",
+    x: c => `三年过去。<br>史莱克的院子还是那么破，但七怪的名声，已经传到了天斗城。`,
+    c:[
+      {l:"前往星斗大森林", go:"ch3_a", primary:true}
+    ]
+  },
+
+  /* 第三章 · 星斗大森林 */
+  ch3_a: {
+    ch:3, t:"星斗大森林",
+    x: c => `树冠遮住了天，空气里有股潮湿的腥味。<br>大师说过：越往里走，魂兽越老。`,
+    c:[
+      {l:"跟着队伍往深处走", go:"ch3_b", primary:true},
+      {l:"先在边缘猎几只", fight:["百年","鬼藤"], next:"ch3_b"}
+    ]
+  },
+  ch3_b: {
+    ch:3, t:"猎魂",
+    x: c => `一株千年的血藤盘在树根之间，藤蔓上挂着不知名的骨头。`,
+    c:[
+      {l:"动手", fight:["千年","血藤"], next:"ch3_c"},
+      {l:"绕开它", act:c=>{ sf("avoided_bloodvine",1); }, go:"ch3_c"}
+    ]
+  },
+  ch3_c: {
+    ch:3, t:"破绽",
+    x: c => c.level >= 30
+      ? `夜里，你看见小舞一个人站在树下。<br>月光穿过她的身体，边缘是半透明的。<br>她察觉到你在看，没有回头：“……你看见了。”`
+      : `小舞今天有点奇怪。<br>她走路没有声音，连落叶都不响。`,
+    c:[
+      {l:"“我什么都没看见。”", act:c=>{ sf("knows_xiaowu",1); c.rep=(c.rep||0)+1; }, go:"ch3_d"},
+      {l:"退开，把这件事记在心里", act:c=>{ sf("knows_xiaowu",1); }, go:"ch3_d"},
+      {l:"去找人告发", act:c=>{ sf("betrayed_xiaowu",1); }, go:"ch3_d"}
+    ]
+  },
+  ch3_d: {
+    ch:3, t:"森林深处",
+    x: c => `森林忽然安静了。<br>不是没有声音，是所有声音同时停了。<br>远处的树冠上，立着一道极其魁梧的阴影，两道更深的影子，一闪而没。`,
+    c:[
+      {l:"屏住呼吸，记下这股气息的方向", act:c=>{ sf("tanghao",1); sf("saw_titans",1); }, go:"ch3_e", primary:true},
+      {l:"立刻退出去", act:c=>{ sf("fled_forest",1); }, go:"ch3_e"}
+    ]
+  },
+  ch3_e: {
+    ch:3, t:"第三枚魂环", need:30,
+    needText:"魂力停在三十级。第三枚魂环，千年起步，万年为佳。",
+    x: c => `三十级的瓶颈，已经隐隐有魂尊的气势。<br>这一次，你想赌一把万年级的魂兽。`,
+    c:[
+      {l:"去猎万年魂兽", fight:["万年","暗魔邪神虎"], next:"ch3_end", primary:true}
+    ]
+  },
+  ch3_end: {
+    ch:3, t:"归途",
+    x: c => `走出星斗大森林时，阳光刺眼。<br>你回头看了一眼那片黑黢黢的林子，总觉得有什么在看着你。`,
+    c:[
+      {l:"前往天斗城，参加魂师大赛", go:"ch4_a", primary:true}
+    ]
+  },
+
+  /* 第四章 · 魂师大赛 */
+  ch4_a: {
+    ch:4, t:"天斗城 · 报名",
+    x: c => `大赛报名处人山人海。<br>“三人一组，二十五岁以下。”登记官头也不抬，“报上名来。”`,
+    c:[
+      {l:"以史莱克之名报名", act:c=>{ sf("team_shrek",1); }, go:"ch4_b"},
+      {l:c => (c.story.path==="wuhundian" ? "以武魂殿之名报名" : "单独组队报名"), act:c=>{ sf("team_alone",1); }, go:"ch4_b"}
+    ]
+  },
+  ch4_b: {
+    ch:4, t:"循环赛",
+    x: c => `看台上的人山呼海啸。<br>第一场的对手，是炽火学院的几个火系魂师。`,
+    c:[
+      {l:"上场", fight:["百年","火蜥"], next:"ch4_c", primary:true}
+    ]
+  },
+  ch4_c: {
+    ch:4, t:"决赛",
+    x: c => c.story.path === "wuhundian"
+      ? `决赛的对手，是史莱克。<br>戴沐白、朱竹清、唐三，都站在对面。唐三看着你，眼神复杂。`
+      : `决赛的对手，是武魂殿的黄金一代。<br>对面的魂环一亮出来，全场都静了一瞬。`,
+    c:[
+      {l:"全力一战", fight:["千年","人面魔蛛"], next:"ch4_d", primary:true}
+    ]
+  },
+  ch4_d: {
+    ch:4, t:"抉择",
+    x: c => c.story.path === "wuhundian"
+      ? `你是武魂殿的人。<br>今晚之后，武魂殿要对史莱克动手——动手的对象里，有小舞。`
+      : `大赛结束的当晚，你收到一封没署名的信：<br>“武魂殿今夜会袭击史莱克。目标是——小舞。”`,
+    c:[
+      {l:"赶去史莱克", go:"ch4_e", primary:true},
+      {l:c => (c.story.path==="wuhundian" ? "按兵不动" : "先去确认消息真假"), act:c=>{ sf("hesitated",1); }, go:"ch4_e"}
+    ]
+  },
+  ch4_e: {
+    ch:4, t:"第四枚魂环", need:40,
+    needText:"魂力停在四十级，魂尊巅峰。第四枚魂环，非万年不可。",
+    x: c => `四十级的门槛，是你最后一道坎。<br>越过它，你就有资格站上夜袭的战场。`,
+    c:[
+      {l:"去猎万年魂兽", fight:["万年","大地之王"], next:"ch4_end", primary:true}
+    ]
+  },
+  ch4_end: {
+    ch:4, t:"大赛之夜",
+    x: c => `夜深了。<br>史莱克驻地的方向，忽然腾起一片火光。`,
+    c:[
+      {l:"冲过去", go:"ch5_a", primary:true}
+    ]
+  },
+
+  /* 终章 · 武魂殿夜袭 */
+  ch5_a: {
+    ch:5, t:"夜袭",
+    x: c => `火光里，武魂殿的执事们围住了史莱克的营地。<br>一声尖锐的哨响划破夜空。`,
+    c:[
+      {l:"杀进去", fight:["千年","人面魔蛛"], next:"ch5_b", primary:true}
+    ]
+  },
+  ch5_b: {
+    ch:5, t:"身份暴露",
+    x: c => `混乱中，一道金光照在小舞身上。<br>她的身体在光里变得透明，露出了魂兽的本相。<br>武魂殿的人齐声惊呼：“十万年魂兽！”`,
+    c:[
+      {l:"挡在小舞身前", go:"ch5_c", primary:true},
+      {l:c => (c.story.path==="wuhundian" ? "参与抓捕" : "站在人群里观望"), go:"ch5_c2"}
+    ]
+  },
+  ch5_c2: {
+    ch:5, t:"旁观",
+    x: c => c.story.path === "wuhundian"
+      ? `你举起了武魂殿的令牌。小舞回头看了你一眼，眼神一点点冷下去。`
+      : `你站在人群里，双脚像灌了铅。唐三护着小舞，被围在当中。`,
+    c:[
+      {l:"……", go:"ch5_d"}
+    ]
+  },
+  ch5_c: {
+    ch:5, t:"挡在前面",
+    x: c => `你一步跨到小舞身前。<br>对面的供奉冷声道：“让开，否则连你一起。”`,
+    c:[
+      {l:"我不让", go:"ch5_d", primary:true}
+    ]
+  },
+  ch5_d: {
+    ch:5, t:"命运",
+    x: c => {
+      const f = c.story.flags || {};
+      const know = f.knows_xiaowu;       // 条件1：早就知道小舞是魂兽
+      const tang = f.tanghao;            // 条件2：察觉到森林深处那股气息（唐昊）
+      const dart = f.dart_learned;       // 条件3：学会了暗器，能破坏武魂殿的追踪手段
+      const n = (know?1:0) + (tang?1:0) + (dart?1:0);
+      if(c.story.path === "wuhundian" && f.wuhundian){
+        return `你握紧了令牌，却想起了这一路走来的每张脸。<br>你已经知道：凭四十级的你，不可能挡住比比东。`;
+      }
+      return `你很清楚：凭四十级的你，不可能正面挡住比比东。<br>能不能改写今晚，取决于你之前做过什么。<br>${n >= 2 ? "你早有准备。" : "你心里没底。"}`;
+    },
+    c:[
+      {l:"动手！", go:"ch5_end"}
+    ]
+  },
+  ch5_end: {
+    ch:5, t:"结果",
+    x: c => {
+      const f = c.story.flags || {};
+      const know = f.knows_xiaowu, tang = f.tanghao, dart = f.dart_learned;
+      const n = (know?1:0) + (tang?1:0) + (dart?1:0);
+      const sided = c.story.path === "wuhundian";
+      return n >= 2
+        ? `就在供奉出手的一瞬，一道黑光从天而降，把整个营地都压得一沉。<br>——唐昊到了。${dart ? "你掷出的暗器，恰好击碎了武魂殿的追踪魂导器。" : ""}<br><br>小舞被及时救走。命运的齿轮，被你生生掰偏了一格。`
+        : `你尽了全力，但对方是封号斗罗。<br>小舞还是没能跑掉，唐昊也没能赶到。<br>原著的故事，照旧发生。`;
+    },
+    c:[
+      {l:"看结局", go:"end_decide"}
+    ]
+  },
+
+  /* 结局 */
+  end_decide: {
+    ch:5, end:true, t:"结局",
+    x: c => {
+      const f = c.story.flags || {};
+      const know = f.knows_xiaowu, tang = f.tanghao, dart = f.dart_learned;
+      const saved = (know?1:0)+(tang?1:0)+(dart?1:0) >= 2;
+      if(c.story.path === "wuhundian" && f.wuhundian && !saved){
+        return `<span class="endtag">结局 · 执棋者</span><br><br>你站在了赢的一方。武魂殿看重你，资源、地位、魂环，应有尽有。<br>只是偶尔午夜梦回，你会想起月光下，那个问你“你想学吗”的瘦小身影。`;
+      }
+      if(c.story.path === "wuhundian" && f.wuhundian && saved){
+        return `<span class="endtag">结局 · 双面人</span><br><br>你背叛了武魂殿，救下了小舞。<br>从此再没有一条路是安全的——但你第一次觉得，脚下踩实了。`;
+      }
+      if(saved){
+        return `<span class="endtag">结局 · 改命者</span><br><br>你凭前四十级的每一次选择，凑齐了改写命运的三块拼图。<br>小舞活着。唐昊看着你，点了点头：“做得好。”`;
+      }
+      return `<span class="endtag">结局 · 见证者</span><br><br>你站在了故事里，却没能改变它。<br>有些遗憾，注定要用更早的准备去填。<br>（试试在森林深处留意那股气息、学会暗器、早点看破小舞的秘密。）`;
+    }
+  }
+};
+
+/* 剧情入口 */
+$("#btn-story").onclick = ()=>{
+  if(!state){ toast("先创建角色"); return; }
+  storyInit();
+  if(!SCENES[state.story.scene]) state.story.scene = "ch1_a";
+  renderScene();
+  show("s-story");
+};
+$("#btn-train").onclick = ()=>{
+  if(!state){ toast("先创建角色"); return; }
+  train(0.5);
+};
+$("#story-back").onclick = ()=>{ renderMain(); show("s-main"); };
+
+/* ============ 猎魂场 ============ */
+const REGIONS = [
+  {id:"hou", name:"圣魂村后山", need:0,  tiers:["十年"],           desc:"村外的小山，只有些十年魂兽。"},
+  {id:"nuo", name:"诺丁城郊",   need:10, tiers:["十年","百年"],     desc:"城外的野地，偶尔有百年魂兽出没。"},
+  {id:"xw",  name:"星斗大森林·外围", need:20, tiers:["百年","千年"], desc:"树冠渐密，千年魂兽开始出没。"},
+  {id:"xs",  name:"星斗大森林·深处", need:30, tiers:["千年","万年"], desc:"遮天蔽日，万年魂兽盘踞。"},
+  {id:"wh",  name:"武魂殿禁地", need:40, tiers:["万年","十万年"],     desc:"只有封号斗罗才敢独闯的地方。"}
+];
+const GATHER_HERBS = ["十年灵草","百年灵草","千年灵草"];
+
+let huntRegion = null;
+
+function renderHunt(){
+  huntRegion = null;
+  $("#hunt-title").textContent = "猎魂场";
+  $("#hunt-note").textContent = "选择区域，主动猎杀心仪的魂兽以获取对应魂技。";
+  $("#hunt-body").innerHTML = REGIONS.map(r => {
+    const locked = state.level < r.need;
+    return `<div class="vnode ${locked?"locked":""}" data-region="${r.id}">
+      ${locked ? `<span class="vtag locked">需 ${r.need} 级</span>` : `<span class="vtag">${r.tiers.join(" · ")}</span>`}
+      <div class="vn">${r.name}</div><div class="vm">${r.desc}</div></div>`;
+  }).join("");
+}
+
+function renderHuntSpecies(rid){
+  const r = REGIONS.find(x => x.id === rid);
+  huntRegion = r;
+  $("#hunt-title").textContent = r.name;
+  $("#hunt-note").textContent = `推荐魂力 ${r.need}+　·　点击魂兽即可猎杀`;
+  const species = [];
+  r.tiers.forEach(t => (POOLS[t] || []).forEach(m => species.push(m)));
+  const cards = species.map(m => `
+    <div class="vnode" data-species="${m.name}">
+      <span class="vtag">${m.year}</span>
+      <div class="vn">${m.name}</div>
+      <div class="vm">${m.attr}属性　·　${HS_MAP[m.name] ? "魂技「" + state.wuhun[0][3] + HS_MAP[m.name][3] + "」" : ""}</div></div>`).join("");
+  const gather = `
+    <div class="vnode" data-gather="1">
+      <span class="vtag">采集</span>
+      <div class="vn">寻找灵草</div>
+      <div class="vm">寻一株灵草，先天 +0.1（先天满 10 后无效）</div></div>`;
+  $("#hunt-body").innerHTML = cards + gather;
+}
+
+function doGather(){
+  const c = state;
+  if(c.innate >= 10){
+    toast("先天已经圆满，灵草对你无用");
+    return;
+  }
+  const roll = Math.random();
+  const gain = roll < 0.6 ? 0.1 : (roll < 0.9 ? 0.2 : 0.3);
+  c.innate = Math.min(10, +(c.innate + gain).toFixed(1));
+  c.materials = c.materials || {};
+  c.materials["灵草"] = (c.materials["灵草"] || 0) + 1;
+  autoSave();
+  renderMain();
+  toast(`采到一株灵草，先天 +${gain.toFixed(1)}　现 ${c.innate.toFixed(1)} 级`);
+  renderHuntSpecies(huntRegion.id);
+}
+
+$("#hunt-back").onclick = ()=>{
+  if(huntRegion){ renderHunt(); }
+  else { renderMain(); show("s-main"); }
+};
+$("#hunt-body").addEventListener("click", (e)=>{
+  const reg = e.target.closest("[data-region]");
+  if(reg){
+    const r = REGIONS.find(x => x.id === reg.dataset.region);
+    if(state.level < r.need){ toast(`需要 ${r.need} 级才能进入`); return; }
+    renderHuntSpecies(r.id);
+    return;
+  }
+  const sp = e.target.closest("[data-species]");
+  if(sp){
+    const name = sp.dataset.species;
+    const m = MONSTER_BY_NAME[name];
+    if(!m) return;
+    afterBattle = won => {
+      renderHuntSpecies(huntRegion.id);
+      show("s-hunt");
+    };
+    startBattle(m.year, name);
+    return;
+  }
+  const g = e.target.closest("[data-gather]");
+  if(g){ doGather(); }
+});
+
+/* ============ 据点（支线） ============ */
+function strongScene(title, html, buttons){
+  $("#strong-title").textContent = title;
+  const body = $("#strong-body");
+  body.innerHTML = html;
+  buttons.forEach((b, i) => {
+    const el = document.createElement("button");
+    el.className = "btn" + (i === 0 ? " primary" : "");
+    el.textContent = b.label;
+    el.onclick = b.go;
+    body.appendChild(el);
+  });
+}
+function strongResult(text){
+  const body = $("#strong-body");
+  body.innerHTML = `<div class="result">${text}</div>`;
+  const el = document.createElement("button");
+  el.className = "btn primary";
+  el.textContent = "返回据点";
+  el.onclick = ()=>{ renderStrongholds(); show("s-strong"); };
+  body.appendChild(el);
+  autoSave();
+}
+function markStrong(id){ state.flags = state.flags || {}; state.flags[id] = true; autoSave(); }
+function strongBattle(id, name){
+  const m = MONSTER_BY_NAME[name] || {year:"十年"};
+  afterBattle = won => {
+    if(won){ markStrong(id); }
+    renderStrongholds();
+    show("s-strong");
+  };
+  startBattle(m.year, name);
+}
+
+const STRONGHOLDS = {
+  1: [
+    {id:"n1_1", name:"老校工的木箱", hint:"校工求你帮忙抬一口沉得离谱的旧箱子。"},
+    {id:"n1_2", name:"后山灵草", hint:"山坡背阴处，有株灵草，旁边飞着毒蜂。"},
+    {id:"n1_3", name:"猎魂课试炼", hint:"老师让每人独自猎一只魂兽回来交差。"},
+    {id:"n1_4", name:"深夜的字条", hint:"门缝里塞进来一张没署名的字条。"}
+  ],
+  2: [
+    {id:"n2_1", name:"大斗魂场地下赌局", hint:"有人塞给你一袋钱，想买你下一场输。"},
+    {id:"n2_2", name:"铁匠铺的暗器", hint:"老铁匠说，愿意把手艺教给一个顺眼的年轻人。"},
+    {id:"n2_3", name:"七怪切磋", hint:"戴沐白抱着手臂站在练武场等你。"},
+    {id:"n2_4", name:"城郊难民", hint:"一队难民缩在城墙根下，面黄肌瘦。"},
+    {id:"n2_5", name:"身后的影子", hint:"你总觉得这几天有人在暗中跟着你。"}
+  ],
+  3: [
+    {id:"n3_1", name:"受伤的猎魂师", hint:"一个猎魂师倒在树根下，腿上是魂兽撕的口子。"},
+    {id:"n3_2", name:"千年巢穴", hint:"岩洞里盘着一只玄水龟，壳上长满青苔。"},
+    {id:"n3_3", name:"小舞的野果", hint:"小舞约你去林子里采一种很甜的野果。"},
+    {id:"n3_4", name:"巨猿的脚印", hint:"地面陷下去两个脸盆大的脚印。"},
+    {id:"n3_5", name:"灵泉", hint:"一处隐蔽的石缝里，有温热的泉水渗出。"}
+  ],
+  4: [
+    {id:"n4_1", name:"大赛酒会", hint:"各队选手聚在酒楼，气氛微妙。"},
+    {id:"n4_2", name:"武魂殿再招揽", hint:"还是那个中年人，这次他开出了更明确的价码。"},
+    {id:"n4_3", name:"黑市的暗器", hint:"有人神神秘秘地掀开衣襟，露出一排淬了毒的短刃。"},
+    {id:"n4_4", name:"深夜的警告", hint:"一个斗篷人拦住你：“小舞的身份，藏不住了。”"}
+  ]
+};
+
+const STRONG_OPEN = {
+  n1_1(){
+    strongScene("老校工的木箱", `<div class="scene">校工佝偻着背，指着一口落满灰的木箱。<br>“年轻时我也是个魂师……老了。”他咳嗽着说。</div>`, [
+      {label:"帮他抬", go:()=>{
+        markStrong("n1_1"); state.rep=(state.rep||0)+1;
+        state.materials = state.materials||{}; state.materials["旧铁片"]=(state.materials["旧铁片"]||0)+1;
+        strongResult("箱子里是几枚旧魂环的碎片，和一枚褪色的徽章。<br>老校工把它塞给你：“拿去炼炼，还能用。”<br>村人好感 +1　获得 旧铁片");
+      }},
+      {label:"说自己没空", go:()=>{ markStrong("n1_1"); strongResult("你走了。后来听说，老校工一个人把箱子拖进了库房。"); }}
+    ]);
+  },
+  n1_2(){
+    strongScene("后山灵草", `<div class="scene">山坡背阴处，一株灵草开得正好。<br>旁边几朵花上，停着通体墨绿的毒蜂。</div>`, [
+      {label:"采灵草", go:()=> strongBattle("n1_2","毒蜂")},
+      {label:"算了，毒蜂惹不起", go:()=>{ markStrong("n1_2"); strongResult("你退开了。灵草还在那里，等一个更莽的人来采。"); }}
+    ]);
+  },
+  n1_3(){
+    strongScene("猎魂课试炼", `<div class="scene">“这节课，去后山猎一只魂兽回来。”老师板着脸。<br>“空手而归的，今晚别吃饭。”`, [
+      {label:"去猎一只", go:()=> strongBattle("n1_3","风狼")},
+      {label:"跟老师请个假", go:()=>{ markStrong("n1_3"); strongResult("老师冷哼一声，记了你一笔。"); }}
+    ]);
+  },
+  n1_4(){
+    strongScene("深夜的字条", `<div class="scene">字条上只有一行字：<br>“子时，后山凉亭，聊聊你的前程。”<br>落款是一枚武魂殿的暗纹。`, [
+      {label:"去赴约", go:()=>{
+        markStrong("n1_4"); sf("wuhundian_seed",1);
+        strongResult("凉亭里站着一个黑衣人，只留给你一句：<br>“天才该站在更大的地方。”说完就走了。<br><span style='color:#9fb2d4'>你隐约感到，有只眼睛在注视着你。</span>");
+      }},
+      {label:"撕掉字条", go:()=>{ markStrong("n1_4"); strongResult("你撕了字条，倒头就睡。<br>有些门，不敲就不会开。"); }}
+    ]);
+  },
+
+  n2_1(){
+    strongScene("地下赌局", `<div class="scene">一个满手戒指的男人凑过来，往你手里塞了袋钱：<br>“下一场，输得自然点，这袋就是你的。”`, [
+      {label:"把钱扔回去", go:()=>{
+        markStrong("n2_1"); state.rep=(state.rep||0)+1;
+        strongResult("“我不打假赛。”<br>男人阴着脸走了。你赢回了名声，也多了个记恨你的人。");
+      }},
+      {label:"收下钱", go:()=>{
+        markStrong("n2_1"); state.materials=(state.materials||{}); state.materials["金魂币"]=(state.materials["金魂币"]||0)+10;
+        strongResult("你收下了钱。下一场你赢了，但那个人看你的眼神，像看一件货物。");
+      }}
+    ]);
+  },
+  n2_2(){
+    strongScene("铁匠铺的暗器", `<div class="scene">老铁匠眯着眼打量你：“我这门手艺，传男不传女，传顺眼不传富贵。”`, [
+      {label:"拜师学艺", go:()=>{
+        markStrong("n2_2"); state.dart=true; sf("dart_learned",1);
+        strongResult("你跟着老铁匠学了整整一个月。<br><b>学会使用暗器</b>：战斗中无视 30% 防御，每场 3 次。");
+      }},
+      {label:"婉拒", go:()=>{ markStrong("n2_2"); strongResult("老铁匠叹了口气，继续敲他的铁。"); }}
+    ]);
+  },
+  n2_3(){
+    strongScene("七怪切磋", `<div class="scene">“来。”戴沐白只说了这一个字，白虎武魂的虚影已经亮起来。</div>`, [
+      {label:"奉陪", go:()=> strongBattle("n2_3","幽冥灵猫")},
+      {label:"今天先算了", go:()=>{ markStrong("n2_3"); strongResult("戴沐白“切”了一声，转身走了。"); }}
+    ]);
+  },
+  n2_4(){
+    strongScene("城郊难民", `<div class="scene">一群难民缩在城墙根下，一个孩子睁着大眼睛看你。</div>`, [
+      {label:"分些干粮给他们", go:()=>{
+        markStrong("n2_4"); state.rep=(state.rep||0)+2;
+        strongResult("你分出干粮，又留了些钱。<br>村人好感 +2");
+      }},
+      {label:"赶路要紧", go:()=>{ markStrong("n2_4"); strongResult("你低着头走过。那个孩子的目光，一直跟着你的背影。"); }}
+    ]);
+  },
+  n2_5(){
+    strongScene("身后的影子", `<div class="scene">你在转角猛地回头，一道黑影闪进了巷子。<br>地上落着一枚武魂殿的腰牌。</div>`, [
+      {label:"追上去", go:()=>{
+        markStrong("n2_5"); sf("wuhundian_seed",1);
+        strongResult("你追丢了。但腰牌上刻着两个字——<b>追查</b>。<br>他们在查什么？");
+      }},
+      {label:"不动声色", go:()=>{ markStrong("n2_5"); strongResult("你装作没发现。那枚腰牌，被你悄悄收了起来。"); }}
+    ]);
+  },
+
+  n3_1(){
+    strongScene("受伤的猎魂师", `<div class="scene">他的一条腿几乎被撕烂，血已经发黑。<br>看见你，他哆嗦着递来一块染血的皮子：“地……图……”</div>`, [
+      {label:"给他包扎", go:()=>{
+        markStrong("n3_1"); state.rep=(state.rep||0)+1; sf("forest_map",1);
+        strongResult("你替他止了血，把他背到营地。<br>作为报答，他把森林深处的地图送给了你。<br><span style='color:#9fb2d4'>情报：知道了何处有万年魂兽。</span>");
+      }},
+      {label:"拿走地图就走", go:()=>{ markStrong("n3_1"); sf("forest_map",1); strongResult("你拿走了地图。身后，那人的呼吸声越来越弱。"); }}
+    ]);
+  },
+  n3_2(){
+    strongScene("千年巢穴", `<div class="scene">岩洞里盘着一只玄水龟，壳上长满青苔。<br>它的眼睛半睁半闭，没有发现你。</div>`, [
+      {label:"动手", go:()=> strongBattle("n3_2","玄水龟")},
+      {label:"不惊动它", go:()=>{ markStrong("n3_2"); strongResult("你悄悄退了出去。<br>龟壳上的青苔在月光下，像一层旧旧的银子。"); }}
+    ]);
+  },
+  n3_3(){
+    strongScene("小舞的野果", `<div class="scene">小舞把一颗红得发亮的果子递到你嘴边：“尝尝，可甜了。”<br>林子里很静，你忽然注意到，脚下的落叶上，只有你一个人的影子。</div>`, [
+      {label:"问一句：你的影子呢", go:()=>{
+        markStrong("n3_3"); sf("knows_xiaowu",1); state.rep=(state.rep||0)+1;
+        strongResult("小舞愣了一下，眼睛里的光闪了闪。<br>“……你果然和别人不一样。”<br><span style='color:#9fb2d4'>你知道了：小舞不是人。</span>");
+      }},
+      {label:"装没看见", go:()=>{ markStrong("n3_3"); strongResult("你吃着果子，什么也没问。<br>有些秘密，像这果子一样，咽下去就没了。"); }}
+    ]);
+  },
+  n3_4(){
+    strongScene("巨猿的脚印", `<div class="scene">地面陷下去两个脸盆大的脚印，深得能没过你的膝盖。<br>更远处，还有一溜更大的蛇形压痕。</div>`, [
+      {label:"循着痕迹追过去", go:()=>{
+        markStrong("n3_4"); sf("tanghao",1); sf("saw_titans",1);
+        strongResult("你没有追到任何东西。<br>但在某处断枝上，你发现有人比你更早来过——<br><span style='color:#9fb2d4'>那股气息极强，是魂兽，又不止是魂兽。</span>");
+      }},
+      {label:"赶紧离开", go:()=>{ markStrong("n3_4"); strongResult("你退出了这片区域。那种压迫感，让你后颈发凉。"); }}
+    ]);
+  },
+  n3_5(){
+    strongScene("灵泉", `<div class="scene">石缝里渗出的水是温的，捧起来闻，有一股极淡的香。</div>`, [
+      {label:"饮下一口", go:()=>{
+        markStrong("n3_5"); if(state.innate < 10){ state.innate = Math.min(10, +(state.innate+0.1).toFixed(1)); }
+        strongResult(state.innate >= 10 ? "你饮下灵泉，只觉得通体舒泰，可惜先天已满，再无进益。" : `你饮下一口，先天 +0.1（现 ${state.innate.toFixed(1)}）。`);
+      }},
+      {label:"装一瓶带走", go:()=>{ markStrong("n3_5"); state.materials=(state.materials||{}); state.materials["灵泉水"]=(state.materials["灵泉水"]||0)+1; strongResult("你用竹筒装了一筒泉水，小心收好。"); }}
+    ]);
+  },
+
+  n4_1(){
+    strongScene("大赛酒会", `<div class="scene">各队选手推杯换盏。<br>炽火学院的人朝你举了举杯，武魂殿的黄金一代坐在角落里，眼神很冷。</div>`, [
+      {label:"去和史莱克的人坐一起", go:()=>{ markStrong("n4_1"); state.rep=(state.rep||0)+1; strongResult("唐三给你倒了杯茶。戴沐白拍着桌子，笑得很大声。"); }},
+      {label:"去和武魂殿的人碰一杯", go:()=>{ markStrong("n4_1"); sf("wuhundian_seed",1); strongResult("对方打量了你一眼，把酒杯放下：“大赛之后，来找我们。”"); }}
+    ]);
+  },
+  n4_2(){
+    strongScene("武魂殿再招揽", `<div class="scene">还是那个中年人，这次他开门见山：<br>“加入武魂殿，赛后，你就是核心弟子。”`, [
+      {label:"接过令牌", go:()=>{
+        markStrong("n4_2"); sf("wuhundian",1); state.story.path="wuhundian";
+        strongResult("你接过了令牌。<br>从此，你不再只是史莱克的学员。");
+      }},
+      {label:"拒绝", go:()=>{ markStrong("n4_2"); state.story.path="shrek"; strongResult("“可惜了。”中年人收起令牌，转身离开。"); }}
+    ]);
+  },
+  n4_3(){
+    strongScene("黑市的暗器", `<div class="scene">那人掀开衣襟，露出一排淬了毒的短刃：<br>“看得上，就开个价。”`, [
+      {label:"买下一套暗器", go:()=>{
+        markStrong("n4_3"); state.dart=true; sf("dart_learned",1);
+        strongResult("你花光了积蓄，换来一套趁手的暗器。<br><b>学会使用暗器</b>：战斗中无视 30% 防御，每场 3 次。");
+      }},
+      {label:"太贵了", go:()=>{ markStrong("n4_3"); strongResult("那人嗤笑一声，裹紧衣襟走了。"); }}
+    ]);
+  },
+  n4_4(){
+    strongScene("深夜的警告", `<div class="scene">斗篷人拦住你，声音压得很低：<br>“武魂殿已经查到了她的身份。十万年，柔骨兔。”`, [
+      {label:"追问下去", go:()=>{
+        markStrong("n4_4"); sf("knows_xiaowu",1);
+        strongResult("“就在今晚之后，他们会动手。”<br>说完，他消失在夜色里。<br><span style='color:#9fb2d4'>你知道了：小舞是十万年柔骨兔。</span>");
+      }},
+      {label:"只当没听见", go:()=>{ markStrong("n4_4"); strongResult("你站在原地，只觉得夜风凉得刺骨。"); }}
+    ]);
+  }
+};
+
+function renderStrongholds(){
+  const ch = (state.story && state.story.chapter) || 1;
+  const list = STRONGHOLDS[ch] || [];
+  $("#strong-title").textContent = "据点";
+  $("#strong-chap").textContent = CHAPTERS[ch] || "";
+  $("#strong-body").innerHTML = list.map(n => {
+    const done = !!(state.flags || {})[n.id];
+    return `<div class="vnode ${done?"done":""}" data-strong="${n.id}">
+      ${done ? `<span class="vtag done">已完成</span>` : ""}
+      <div class="vn">${n.name}</div><div class="vm">${n.hint}</div></div>`;
+  }).join("");
+}
+
+$("#btn-strong").onclick = ()=>{
+  if(!state){ toast("先创建角色"); return; }
+  renderStrongholds();
+  show("s-strong");
+};
+$("#strong-back").onclick = ()=>{ renderMain(); show("s-main"); };
+$("#strong-body").addEventListener("click", (e)=>{
+  const el = e.target.closest("[data-strong]");
+  if(!el) return;
+  const id = el.dataset.strong;
+  if((state.flags||{})[id]){ toast("这里已经没什么新鲜事了"); return; }
+  if(STRONG_OPEN[id]) STRONG_OPEN[id]();
+});
+
+/* 魂环 */
+function offerRing(e){
+  const c = state;
+  const hs = HS_MAP[e.name] || ["山猪","十年","土","冲撞","撞退目标",1,0];
+  const s = ringSkill(c.wuhun[0], hs, c.rings.length);
+  const idx = c.rings.length + 1;
+
+  $("#battle-result").innerHTML = `
+    <div class="result">
+      <b>${e.name} 的魂环浮现了</b><br>
+      年限 ${e.year} · ${e.attr}属性<br>
+      可成为第 ${idx} 魂环 → <span class="hl">${s.name}</span><br>
+      <span style="color:#9fb2d4;font-size:13px">${s.desc}（消耗 ${s.mp} 魂力）</span>
+    </div>
+    <button class="btn primary" id="btn-absorb">吸收魂环</button>
+    <button class="btn ghost" id="btn-giveup">放弃（材料 +50%）</button>`;
+
+  $("#btn-absorb").onclick = ()=> absorbRing(e, s);
+  $("#btn-giveup").onclick = ()=>{
+    c.materials = c.materials || {};
+    c.materials["兽皮"] = (c.materials["兽皮"] || 0) + 2;
+    autoSave();
+    showBattleResult("你放弃了这枚魂环。<br>魂环消散，但回收了更多材料（兽皮 +2）。");
+  };
+}
+
+function absorbRing(e, s){
+  const c = state;
+  const bonus = {"废":-0.12, "普通":0, "高级":0.05, "神级":0.10}[c.tier] || 0;
+  const chance = Math.min(0.95, Math.max(0.25, 0.90 + bonus));
+
+  if(Math.random() < chance){
+    c.rings.push({ name:e.name, year:e.year, attr:e.attr, skill:s });
+    const cap = 10 * (c.rings.length + 1);
+    c.level = +Math.min(cap, c.level + 0.1).toFixed(1);
+    autoSave();
+    renderMain();
+    renderBattle();
+    showBattleResult(`<b>吸收成功。</b><br>
+      你得到第 ${c.rings.length} 魂环 · <span class="hl">${s.name}</span><br>
+      ${s.desc}<br>
+      魂力突破 → ${c.level.toFixed(1)} 级（${realm(c.level)}）`);
+  } else {
+    c.level = Math.max(1, +(c.level - 1.0).toFixed(1));
+    autoSave();
+    renderMain();
+    renderBattle();
+    showBattleResult(`<b style="color:#ff9b9b">魂环碎裂</b><br>你的身体承受不住这股力量，魂力倒扣 1.0（现 ${c.level.toFixed(1)} 级）。`);
+  }
+}
+
+/* 战斗按钮 */
+$("#cmds").addEventListener("click", (ev)=>{
+  const b = ev.target.closest("[data-cmd]");
+  if(!b || b.disabled || !B || B.over) return;
+  const cmd = b.dataset.cmd;
+  if(cmd === "relic"){ toast("还没学会，之后得去弄一件"); return; }
+  const idx = b.dataset.i !== undefined ? parseInt(b.dataset.i, 10) : undefined;
+  turn(cmd, idx);
+});
+$("#battle-back").onclick = ()=>{
+  if(B && !B.over && !confirm("确定离开战斗？")) return;
+  B = null;
+  renderMain();
+  show("s-main");
+};
+
+/* ============ 初始化 ============ */
+(function init(){
+  // 旧版单槽手动存档迁移到「存档 1」
+  const legacy = readKey(KEY_MANUAL);
+  if(legacy && !readKey(KEY_SLOT + 1)){
+    writeKey(KEY_SLOT + 1, legacy);
+  }
+  updateStartInfo();
+  show("s-start");
+})();
+</script>
+</body>
+</html>
